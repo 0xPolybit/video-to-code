@@ -1,7 +1,7 @@
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import { describe, expect, it, vi } from 'vitest';
-import type { VideoAnalyzer } from '../src/engine/analyze.js';
-import type { ModelAnalysis } from '../src/engine/schema.js';
+import type { VideoAnalyzer } from '../src/analysis/analyze.js';
+import type { ModelAnalysis } from '../src/analysis/schema.js';
 import { createVideoToCodeServer } from '../src/mcp/server.js';
 
 const modelAnalysis: ModelAnalysis = {
@@ -34,7 +34,7 @@ async function connectClient(analyzer: VideoAnalyzer) {
 
 describe('video-to-code MCP server', () => {
   it('exposes one read-only analyze_video tool with a required video input', async () => {
-    const { client, close } = await connectClient({ analyze: vi.fn() });
+    const { client, close } = await connectClient({ name: 'gemini', analyze: vi.fn() });
     try {
       const { tools } = await client.listTools();
 
@@ -47,7 +47,7 @@ describe('video-to-code MCP server', () => {
   });
 
   it('returns the analysis as structured content and as JSON text', async () => {
-    const analyzer: VideoAnalyzer = { analyze: vi.fn(async () => modelAnalysis) };
+    const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn(async () => modelAnalysis) };
     const { client, close } = await connectClient(analyzer);
     try {
       const result = await client.callTool({
@@ -70,7 +70,7 @@ describe('video-to-code MCP server', () => {
   });
 
   it('reports engine failures as tool errors with the stable error code', async () => {
-    const analyzer: VideoAnalyzer = { analyze: vi.fn() };
+    const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn() };
     const { client, close } = await connectClient(analyzer);
     try {
       const result = await client.callTool({

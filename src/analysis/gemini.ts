@@ -1,9 +1,9 @@
 import { ApiError, type GoogleGenAI } from '@google/genai';
 import * as z from 'zod/v4';
+import { EngineError } from '../errors.js';
+import type { VideoSource } from '../sources/index.js';
 import type { VideoAnalyzer } from './analyze.js';
-import { EngineError } from './errors.js';
-import { ModelAnalysisSchema, type ModelAnalysis } from './schema.js';
-import type { VideoSource } from './source.js';
+import { type ModelAnalysis, ModelAnalysisSchema } from './schema.js';
 
 /** Model ID from the Gemini video-understanding docs examples. Not verified live; override with VIDEO_TO_CODE_MODEL. */
 export const DEFAULT_GEMINI_MODEL = 'gemini-4-hydrogen';
@@ -51,7 +51,10 @@ async function callProvider<T>(request: () => Promise<T>): Promise<T> {
 
 function parseModelAnalysis(text: string | undefined): ModelAnalysis {
   if (!text) throw new EngineError('invalid_output', 'Gemini returned no text.');
-  const unfenced = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  const unfenced = text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '');
   let json: unknown;
   try {
     json = JSON.parse(unfenced);
@@ -90,7 +93,8 @@ export function createGeminiVideoAnalyzer(options: GeminiAnalyzerOptions): Video
   async function waitUntilActive(name: string): Promise<string> {
     for (let attempt = 1; attempt <= maxPolls; attempt += 1) {
       const file = await callProvider(() => client.files.get({ name }));
-      if (file.state === 'FAILED') throw new EngineError('processing_failed', 'Gemini could not process this video file.');
+      if (file.state === 'FAILED')
+        throw new EngineError('processing_failed', 'Gemini could not process this video file.');
       if (file.state === 'ACTIVE') {
         if (!file.uri) throw new EngineError('provider_error', 'Gemini did not return a URI for the uploaded video.');
         return file.uri;
@@ -98,7 +102,10 @@ export function createGeminiVideoAnalyzer(options: GeminiAnalyzerOptions): Video
       if (attempt < maxPolls) await sleep(pollIntervalMs);
     }
     const seconds = (maxPolls * pollIntervalMs) / 1000;
-    throw new EngineError('processing_timeout', `Gemini did not finish processing the video within ${seconds} seconds.`);
+    throw new EngineError(
+      'processing_timeout',
+      `Gemini did not finish processing the video within ${seconds} seconds.`,
+    );
   }
 
   async function analyzeUpload(path: string, mimeType: 'video/mp4' | 'video/webm', goal: string | null) {
@@ -115,6 +122,7 @@ export function createGeminiVideoAnalyzer(options: GeminiAnalyzerOptions): Video
   }
 
   return {
+    name: 'gemini',
     analyze({ source, goal }: { source: VideoSource; goal: string | null }): Promise<ModelAnalysis> {
       if (source.kind === 'youtube') return generate({ type: 'video', uri: source.url }, goal);
       return analyzeUpload(source.path, source.mimeType, goal);

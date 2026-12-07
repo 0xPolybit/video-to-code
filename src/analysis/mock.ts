@@ -1,0 +1,20 @@
+import type { VideoAnalyzer } from './analyze.js';
+
+/** Offline stand-in for the model. Fixed output, labeled as not read from any media. */
+export const mockAnalyzer: VideoAnalyzer = {
+  name: 'mock',
+  async analyze() {
+    return {
+      summary: 'Mock analysis: fixed example output. No video was read.',
+      concepts: [
+        {
+          name: 'Example concept',
+          summary: 'Placeholder concept from the mock analyzer.',
+          confidence: 'low',
+          evidence: [{ basis: 'inferred', timestamp: null, note: 'Produced by the mock analyzer, not by a model.' }],
+        },
+      ],
+      limitations: ['Mock analyzer: no frames, audio or speech were analyzed.'],
+    };
+  },
+};

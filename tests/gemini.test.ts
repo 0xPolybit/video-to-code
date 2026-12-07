@@ -1,8 +1,8 @@
 import { ApiError } from '@google/genai';
 import { describe, expect, it, vi } from 'vitest';
-import { buildPrompt, createGeminiVideoAnalyzer, type GeminiClient } from '../src/engine/gemini.js';
-import { EngineError, type EngineErrorCode } from '../src/engine/errors.js';
-import type { VideoSource } from '../src/engine/source.js';
+import { buildPrompt, createGeminiVideoAnalyzer, type GeminiClient } from '../src/analysis/gemini.js';
+import { EngineError, type EngineErrorCode } from '../src/errors.js';
+import type { VideoSource } from '../src/sources/index.js';
 
 const youtube: VideoSource = {
   kind: 'youtube',
@@ -114,10 +114,7 @@ describe('createGeminiVideoAnalyzer', () => {
     expect(calls).toEqual(['upload', 'get', 'create', 'delete']);
     expect(fake.interactions.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        input: [
-          { type: 'video', uri: 'https://files.example/abc', mime_type: 'video/webm' },
-          expect.any(Object),
-        ],
+        input: [{ type: 'video', uri: 'https://files.example/abc', mime_type: 'video/webm' }, expect.any(Object)],
       }),
     );
   });
@@ -172,7 +169,7 @@ describe('createGeminiVideoAnalyzer', () => {
   });
 
   it('accepts JSON wrapped in a code fence', async () => {
-    const { analyzer } = analyzerWith({ output: '```json\n' + validOutput + '\n```' });
+    const { analyzer } = analyzerWith({ output: `\`\`\`json\n${validOutput}\n\`\`\`` });
 
     const analysis = await analyzer.analyze({ source: youtube, goal: null });
 

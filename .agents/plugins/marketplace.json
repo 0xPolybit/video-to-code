@@ -1,0 +1,20 @@
+{
+  "name": "video-to-code",
+  "interface": {
+    "displayName": "Video to Code"
+  },
+  "plugins": [
+    {
+      "name": "video-to-code",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

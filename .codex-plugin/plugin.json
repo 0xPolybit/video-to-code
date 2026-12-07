@@ -1,0 +1,25 @@
+{
+  "name": "video-to-code",
+  "version": "0.1.0",
+  "description": "Turn a video into timestamped concepts, then map one to your repository as an implementation plan.",
+  "author": {
+    "name": "Swastik Biswas"
+  },
+  "homepage": "https://github.com/0xPolybit/video-to-code",
+  "repository": "https://github.com/0xPolybit/video-to-code",
+  "license": "MIT",
+  "keywords": ["video", "implementation-plan", "mcp", "gemini"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Video to Code",
+    "shortDescription": "Plan a video's idea in your repo",
+    "longDescription": "Analyze a public YouTube link or a local MP4/WebM file, pick a concept with timestamped evidence, and get an implementation plan for the current repository. Ends at a plan for review.",
+    "developerName": "Swastik Biswas",
+    "category": "Productivity",
+    "capabilities": ["Instructions", "Read"],
+    "defaultPrompt": [
+      "Analyze this YouTube video and plan its main idea for this repo.",
+      "Use Video to Code on this local MP4 and tell me which concept fits our code."
+    ]
+  }
+}

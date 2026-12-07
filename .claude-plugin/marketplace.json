@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "video-to-code",
+  "description": "Turn a video into a repository-specific implementation plan.",
+  "owner": {
+    "name": "Swastik Biswas"
+  },
+  "plugins": [
+    {
+      "name": "video-to-code",
+      "description": "Analyzes a public YouTube link or local MP4/WebM file and plans the chosen idea in the current repo. Ends at a plan.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

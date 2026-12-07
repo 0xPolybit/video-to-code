@@ -1,0 +1,53 @@
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const readText = (file: string): string => readFileSync(path.join(root, file), 'utf8');
+const readJson = (file: string): any => JSON.parse(readText(file));
+
+describe('plugin packaging', () => {
+  const pkg = readJson('package.json');
+
+  it('keeps the Claude Code and Codex manifests on the package version', () => {
+    expect(readJson('.claude-plugin/plugin.json')).toMatchObject({ name: 'video-to-code', version: pkg.version });
+    expect(readJson('.codex-plugin/plugin.json')).toMatchObject({
+      name: 'video-to-code',
+      version: pkg.version,
+      skills: './skills/',
+    });
+  });
+
+  it('points the Claude Code MCP server at the file that pnpm build emits', () => {
+    const server = readJson('.claude-plugin/plugin.json').mcpServers['video-to-code'];
+
+    expect(server.command).toBe('node');
+    expect(server.args).toEqual(['${CLAUDE_PLUGIN_ROOT}/dist/mcp/main.js']);
+    // tsconfig.build.json maps src/ to dist/, so the server source must exist at this path.
+    expect(existsSync(path.join(root, 'src/mcp/main.ts'))).toBe(true);
+  });
+
+  it('has no root .mcp.json, because Codex loads that file and cannot expand ${CLAUDE_PLUGIN_ROOT}', () => {
+    expect(existsSync(path.join(root, '.mcp.json'))).toBe(false);
+  });
+
+  it('ships one shared SKILL.md with frontmatter and the stop-at-plan rule', () => {
+    const skill = readText('skills/video-to-code/SKILL.md');
+
+    expect(skill).toMatch(/^---\nname: video-to-code\ndescription: .+\n---\n/);
+    expect(skill).toContain('analyze_video');
+    expect(skill).toContain('Stop at the plan');
+  });
+
+  it('lists the plugin from the repository root in both marketplaces', () => {
+    expect(readJson('.claude-plugin/marketplace.json').plugins[0]).toMatchObject({
+      name: 'video-to-code',
+      source: './',
+    });
+    expect(readJson('.agents/plugins/marketplace.json').plugins[0].source).toEqual({
+      source: 'local',
+      path: './',
+    });
+  });
+});

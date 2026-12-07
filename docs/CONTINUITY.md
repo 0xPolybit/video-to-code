@@ -30,7 +30,7 @@ A mock analyzer lets the CLI and CI run without API keys.
 - 2026-12-08: Built CLI: `--analyzer mock` exits 0 offline. Gemini without a key exits 1 with
   `missing_api_key`. Bad usage exits 2.
 - 2026-12-08: `.github/workflows/ci.yml` runs lint, typecheck, tests, build and the mock CLI smoke on
-  Node 22 and 24. The first run on the PR is pending.
+  Node 22 and 24. Run 47933317436 passed on 4663f5d: both Node jobs and GitGuardian succeeded.
 
 ## Blockers
 
@@ -40,5 +40,4 @@ A mock analyzer lets the CLI and CI run without API keys.
 
 ## Next step
 
-Confirm the CI run on the PR is green. Then run the live smoke test with a real key and confirm the
-model ID and the JSON output.
+Run the live smoke test with a real key and confirm the model ID and the JSON output.

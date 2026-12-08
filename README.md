@@ -2,8 +2,6 @@
 
 <img src="assets/banner.png" alt="Video to Code: turn a video into a code plan" width="800">
 
-<img src="assets/logo.png" alt="Video to Code logo" width="96">
-
 <h1>Video to Code</h1>
 
 <p><em>Turn a video into a codebase-specific implementation plan, backed by timestamped evidence.</em></p>

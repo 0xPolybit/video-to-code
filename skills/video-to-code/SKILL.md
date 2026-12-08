@@ -70,7 +70,7 @@ Use these headings, in this order:
 - `path:symbol`: <what it already does that the change needs>
 
 ## Changes
-1. Edit `path`: <change>.
+1. Edit `path` (a repo-root path, never a relative import): <change>.
 2. Create `path` (new): <what it holds>.
 
 ## Acceptance criteria

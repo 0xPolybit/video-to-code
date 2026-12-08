@@ -15,9 +15,17 @@ export interface VideoAnalyzer {
 const ENGINE_LIMITATION = 'Title, description and caption tracks were not fetched.';
 const FRAME_TOLERANCE = 0.01;
 
-/** Frame references must match a sampled frame, and no cited time may pass the end of the video. */
-function verifyTimes(analysis: ModelAnalysis, media: MediaBundle | null): void {
+/**
+ * Frame references must match a sampled frame, and every cited time must fall inside `range`
+ * (default: the whole video). YouTube links have no sampled frames, so nothing is checked for them.
+ */
+export function verifyTimes(
+  analysis: ModelAnalysis,
+  media: MediaBundle | null,
+  range?: { startSeconds: number; endSeconds: number },
+): void {
   if (!media) return;
+  const bounds = range ?? { startSeconds: 0, endSeconds: media.durationSeconds };
   const sampled = new Map(media.frames.map((frame) => [frame.id, frame.atSeconds]));
   for (const reference of analysis.references) {
     if (reference.kind !== 'frame') continue;
@@ -26,20 +34,27 @@ function verifyTimes(analysis: ModelAnalysis, media: MediaBundle | null): void {
       throw new EngineError('invalid_output', `Frame reference ${reference.id} does not match a sampled frame.`);
     }
   }
-  const ends = [
-    ...analysis.transcript.map((segment) => segment.timeRange.endSeconds),
+  const times = [
+    ...analysis.transcript.map((segment) => segment.timeRange),
     ...analysis.references.map((reference) =>
-      reference.kind === 'frame' ? reference.atSeconds : reference.timeRange.endSeconds,
+      reference.kind === 'frame'
+        ? { startSeconds: reference.atSeconds, endSeconds: reference.atSeconds }
+        : reference.timeRange,
     ),
     ...analysis.concepts.flatMap((concept) =>
-      concept.evidence.flatMap((item) => (item.timeRange ? [item.timeRange.endSeconds] : [])),
+      concept.evidence.flatMap((item) => (item.timeRange ? [item.timeRange] : [])),
     ),
-    ...analysis.openQuestions.flatMap((question) => (question.timeRange ? [question.timeRange.endSeconds] : [])),
+    ...analysis.openQuestions.flatMap((question) => (question.timeRange ? [question.timeRange] : [])),
   ];
-  if (ends.some((end) => end > media.durationSeconds)) {
+  const outside = times.some(
+    (time) =>
+      time.startSeconds < bounds.startSeconds - FRAME_TOLERANCE ||
+      time.endSeconds > bounds.endSeconds + FRAME_TOLERANCE,
+  );
+  if (outside) {
     throw new EngineError(
       'invalid_output',
-      `The analysis cites a time past the ${media.durationSeconds.toFixed(1)} s end of the video.`,
+      `The analysis cites a time outside ${bounds.startSeconds.toFixed(1)}-${bounds.endSeconds.toFixed(1)} s.`,
     );
   }
 }

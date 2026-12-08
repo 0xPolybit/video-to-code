@@ -148,6 +148,28 @@ export const AnalysisResultSchema = z
   })
   .refine(refsResolve, { message: REFS_MESSAGE });
 
+/** Input for inspect_segment: an analysisId from analyze_video, and a range in seconds. */
+export const InspectRequestSchema = z.object({
+  analysisId: z.string().min(1).max(64).describe('The analysisId that analyze_video returned.'),
+  startSeconds: Seconds.describe('Start of the range, in seconds from the start of the video.'),
+  endSeconds: Seconds.describe('End of the range. At most 60 seconds after startSeconds.'),
+});
+
+/** What analyze_video returns: an ID for later inspection, and the structured brief. */
+export const AnalyzeOutputSchema = z.object({
+  analysisId: z.string().min(1).max(64),
+  brief: AnalysisResultSchema,
+});
+
+/** Detailed evidence for one re-sampled range of a local file. */
+export const SegmentDetailSchema = z
+  .object({
+    analysisId: z.string().min(1).max(64),
+    timeRange: TimeRangeSchema,
+    ...ModelAnalysisSchema.shape,
+  })
+  .refine(refsResolve, { message: REFS_MESSAGE });
+
 export type AnalyzeRequest = z.infer<typeof AnalyzeRequestSchema>;
 export type AnalyzerName = z.infer<typeof AnalyzerNameSchema>;
 export type ModelAnalysis = z.infer<typeof ModelAnalysisSchema>;

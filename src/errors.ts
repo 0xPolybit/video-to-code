@@ -13,6 +13,10 @@ export const ENGINE_ERROR_CODES = [
   'ffmpeg_missing',
   'youtube_unavailable',
   'provider_limit',
+  'unknown_analysis',
+  'invalid_range',
+  'media_too_long',
+  'reinspection_unsupported',
 ] as const;
 
 export type EngineErrorCode = (typeof ENGINE_ERROR_CODES)[number];

@@ -3,8 +3,8 @@ import path from 'node:path';
 import { EngineError } from '../errors.js';
 import type { SourceAdapter } from './types.js';
 
-/** The Files API accepts up to 2 GB per file on the free tier. */
-export const MAX_LOCAL_VIDEO_BYTES = 2 * 1024 ** 3;
+// shortcut: 1 GB cap on local files, raise with long-video analysis once FFmpeg timing is measured
+export const MAX_LOCAL_VIDEO_BYTES = 1024 ** 3;
 
 const MIME_BY_EXTENSION: Record<string, 'video/mp4' | 'video/webm'> = {
   '.mp4': 'video/mp4',

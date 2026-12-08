@@ -25,7 +25,7 @@ If the tools are not available, say that the `video-to-code` server is not runni
 4. **Find the entry points.** Read the README and the package scripts to learn the layout. Search the repository for the concept's key terms, taken from the goal and the evidence notes. List the files that handle the behavior.
 5. **Trace the current behavior.** Start at an entry point and follow the calls to where the behavior happens now. Read the tests for that code. Search for the callers of anything you might change, so you know what depends on its current signature and return value.
 6. **Look for reuse.** Check the traced files and their neighbors for helpers that already do part of the job. Plan to reuse them before you write new code.
-7. **Verify every reference.** Open each path and symbol you will name in the plan. If you cannot confirm it in this checkout, leave it out and list it under Open questions. Mark a path that does not exist yet as `(new)`.
+7. **Verify every reference.** Open each path and symbol you will name in the plan. If you cannot confirm it in this checkout, leave it out and list it under Open questions. Write each path from the repo root, such as `src/lib/debounce.js`, not as a relative import such as `../lib/debounce.js`. Mark a path that does not exist yet as `(new)`.
 8. **Write the plan** with the template below.
 9. **Check the plan** before you send it:
    - Every timestamp falls inside a range in the brief.

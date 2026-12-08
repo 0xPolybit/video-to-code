@@ -1,0 +1,116 @@
+{
+  "analyzer": "gemini",
+  "source": {
+    "kind": "youtube",
+    "id": "aBcDeFgHiJk",
+    "url": "https://youtu.be/aBcDeFgHiJk",
+    "mimeType": null,
+    "durationSeconds": null
+  },
+  "goal": "Run one search after typing pauses, using the existing debounce helper",
+  "inputs": {
+    "frames": "sent_to_model",
+    "speech": "sent_to_model",
+    "captions": "not_fetched",
+    "title": "sent_to_model",
+    "description": "sent_to_model"
+  },
+  "summary": "A search box that shows results only after typing pauses. A Searching label shows while the old results stay on screen.",
+  "transcript": [
+    {
+      "id": "t1",
+      "source": "speech",
+      "timeRange": { "startSeconds": 5, "endSeconds": 9 },
+      "text": "The results load once you stop typing."
+    }
+  ],
+  "references": [
+    {
+      "id": "c1",
+      "kind": "clip",
+      "timeRange": { "startSeconds": 12, "endSeconds": 30 },
+      "note": "Results change only after typing pauses, not on each key press."
+    },
+    {
+      "id": "c2",
+      "kind": "clip",
+      "timeRange": { "startSeconds": 14, "endSeconds": 16 },
+      "note": "A Searching label appears while the old results stay on screen."
+    },
+    {
+      "id": "c3",
+      "kind": "clip",
+      "timeRange": { "startSeconds": 20, "endSeconds": 26 },
+      "note": "A suggestion list opens under the search box."
+    }
+  ],
+  "concepts": [
+    {
+      "name": "Debounced search",
+      "summary": "The query runs once typing pauses, not on each keystroke.",
+      "confidence": "high",
+      "evidence": [
+        {
+          "sourceType": "frames",
+          "label": "visually_observed",
+          "timeRange": { "startSeconds": 12, "endSeconds": 30 },
+          "refs": ["c1"],
+          "note": "The result list changes after a pause in typing."
+        },
+        {
+          "sourceType": "on_screen_text",
+          "label": "stated",
+          "timeRange": { "startSeconds": 14, "endSeconds": 16 },
+          "refs": ["c2"],
+          "note": "The on-screen label reads Searching while the old results stay."
+        },
+        {
+          "sourceType": "speech",
+          "label": "stated",
+          "timeRange": { "startSeconds": 5, "endSeconds": 9 },
+          "refs": ["t1"],
+          "note": "The narrator says the results load once typing stops."
+        },
+        {
+          "sourceType": "description",
+          "label": "stated",
+          "timeRange": null,
+          "refs": [],
+          "note": "The uploader calls it live search with a debounce."
+        },
+        {
+          "sourceType": "inference",
+          "label": "inferred",
+          "timeRange": null,
+          "refs": [],
+          "note": "The video does not show the pause length, so the delay is unknown."
+        }
+      ]
+    },
+    {
+      "name": "Autocomplete suggestions",
+      "summary": "A suggestion list opens under the search box as the user types.",
+      "confidence": "low",
+      "evidence": [
+        {
+          "sourceType": "frames",
+          "label": "visually_observed",
+          "timeRange": { "startSeconds": 20, "endSeconds": 26 },
+          "refs": ["c3"],
+          "note": "A list of suggestions appears under the box."
+        }
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "question": "The video shows a Searching label, but the repo has no loading state. Should the plan add one?",
+      "timeRange": { "startSeconds": 14, "endSeconds": 16 }
+    },
+    {
+      "question": "The video does not show how long the pause must be. What delay should the search use?",
+      "timeRange": null
+    }
+  ],
+  "limitations": ["Caption tracks were not fetched.", "The pause length is not shown in the video."]
+}

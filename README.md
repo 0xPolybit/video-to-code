@@ -6,7 +6,7 @@ A Claude Code and Codex plugin that turns videos into codebase-specific implemen
 
 1. **Pick a video.** Give a public YouTube link, or a local `.mp4` or `.webm` file. Optionally name the idea you want to explore.
 2. **Analyze it.** Gemini watches the video and returns concepts. Each concept cites timestamps in seconds, and each piece of evidence is labeled `visually_observed`, `stated` (said or written) or `inferred`. Open questions list what the video leaves unresolved.
-3. **Map one concept to your repo.** Your coding client searches the current repository, checks every path and symbol it names, and writes a plan: the behavior, the ordered changes, acceptance criteria, and tests.
+3. **Map one concept to your repo.** Your coding client traces the concept through the current repository, checks every path and symbol it names, and writes a plan with the video timestamps, what to reuse, ordered changes, acceptance criteria, tests and open questions. `tests/fixtures/planning/plan.md` is a worked example on a small repo.
 4. **Review the plan.** The workflow stops there. Your repo changes only when you explicitly ask for an implementation.
 
 The `video-to-code` CLI runs steps 1 and 2 on its own. Claude Code and Codex run all four steps through the `analyze_video` tool and the shared skill.
@@ -41,7 +41,7 @@ Source:   youtube aBcDeFgHiJk
 Goal:     debounced search input
 ...
 Limitations
-- Title, description and caption tracks were not fetched.
+- Caption tracks were not fetched.
 - Mock analyzer: no frames, audio or speech were analyzed.
 ```
 
@@ -95,7 +95,7 @@ The server keeps the 20 most recent analyses in memory, so an older `analysisId`
 ## Inputs and limits
 
 - Accepted: public `https://` YouTube links (youtube.com, m.youtube.com, youtu.be, shorts) and absolute paths to local `.mp4` or `.webm` files up to 1 GB and 30 minutes long (`media_too_long` above that).
-- Analyzed: for YouTube, the video itself. For local files, FFmpeg samples a frame every few seconds, plus a frame every 0.5 seconds in up to 8 fast-change windows, and extracts the audio track when there is one. Titles, descriptions and caption tracks are not fetched.
+- Analyzed: for YouTube, the video itself. For local files, FFmpeg samples a frame every few seconds, plus a frame every 0.5 seconds in up to 8 fast-change windows, and extracts the audio track when there is one. Caption tracks are not fetched. With `YOUTUBE_API_KEY`, a YouTube link's title and description are sent too.
 - The result lists the sampling limits, and marks speech `unavailable` when a local file has no audio track.
 - Gemini analyzes only public YouTube videos. With `YOUTUBE_API_KEY` set, a private or removed link fails early with `youtube_unavailable`. An unlisted link can pass the lookup and still fail inside Gemini with `provider_error`. A provider limit fails with `provider_limit`. For any of these, use a local `.mp4` or `.webm` copy instead.
 - For any absolute `.mp4` or `.webm` path passed to the tool, the sampled frames and audio are sent to Gemini. The whole file is not uploaded.

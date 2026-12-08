@@ -1,0 +1,8 @@
+{
+  "name": "catalog-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

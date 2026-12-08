@@ -12,7 +12,8 @@ export interface VideoAnalyzer {
   analyze(input: { source: VideoSource; goal: string | null; media?: MediaBundle | null }): Promise<ModelAnalysis>;
 }
 
-const ENGINE_LIMITATION = 'Title, description and caption tracks were not fetched.';
+// Title and description status is in inputs, since it depends on YOUTUBE_API_KEY.
+const ENGINE_LIMITATION = 'Caption tracks were not fetched.';
 const FRAME_TOLERANCE = 0.01;
 
 /**

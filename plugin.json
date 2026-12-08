@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "video-to-code",
+  "version": "0.1.0",
+  "description": "Turns a video into a codebase-specific implementation plan backed by timestamped evidence."
+}

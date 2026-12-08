@@ -22,6 +22,14 @@ describe('plugin packaging', () => {
     });
   });
 
+  it('has a root plugin.json, because Codex does not load mcp.json without it', () => {
+    expect(readJson('plugin.json')).toMatchObject({ name: 'video-to-code', version: pkg.version });
+  });
+
+  it('installs a flat node_modules, because Codex copies the plugin folder and drops pnpm symlinks', () => {
+    expect(readText('pnpm-workspace.yaml')).toContain('nodeLinker: hoisted');
+  });
+
   it('points the Claude Code MCP server at the file that pnpm build emits', () => {
     const server = readJson('.claude-plugin/plugin.json').mcpServers['video-to-code'];
 

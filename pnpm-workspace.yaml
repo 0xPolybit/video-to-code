@@ -1,2 +1,3 @@
 allowBuilds:
   protobufjs: false
+nodeLinker: hoisted

@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { type CliIo, run } from '../src/cli/run.js';
+import { type CliIo, formatResult, run } from '../src/cli/run.js';
 
 const VIDEO = 'https://youtu.be/aBcDeFgHiJk';
 
@@ -35,16 +36,17 @@ describe('video-to-code CLI', () => {
     expect(out.stdout()).toContain('Analyzer: mock (no media was read');
     expect(out.stdout()).toContain('Goal:     debounce');
     expect(out.stdout()).toContain('Example concept');
+    expect(out.stdout()).toContain('- inferred (inference)');
   });
 
-  it('prints the result as JSON, with coverage that matches the analyzer', async () => {
+  it('prints the result as JSON, with inputs that match the analyzer', async () => {
     const out = capture();
 
     expect(await run(['analyze', VIDEO, '--analyzer', 'mock', '--json'], out.io)).toBe(0);
     expect(JSON.parse(out.stdout())).toMatchObject({
       analyzer: 'mock',
       source: { kind: 'youtube', id: 'aBcDeFgHiJk' },
-      coverage: { frames: 'not_fetched' },
+      inputs: { frames: 'not_fetched' },
     });
   });
 
@@ -80,5 +82,13 @@ describe('video-to-code CLI', () => {
 
     expect(await run(['--help'], out.io)).toBe(0);
     expect(out.stdout()).toContain('Usage: video-to-code analyze');
+  });
+
+  it('formats evidence labels, seconds and open questions', () => {
+    const result = JSON.parse(readFileSync(new URL('./fixtures/tutorial-narration-gap.json', import.meta.url), 'utf8'));
+    const text = formatResult(result);
+
+    expect(text).toContain('stated (speech 6-14s): The narrator says the file downloads in the background.');
+    expect(text).toContain('Open questions\n- Does a download start');
   });
 });

@@ -1,0 +1,74 @@
+{
+  "analyzer": "gemini",
+  "source": {
+    "kind": "local",
+    "id": "settings-toggle-demo.webm",
+    "url": null,
+    "mimeType": "video/webm",
+    "durationSeconds": 42
+  },
+  "goal": "settings toggle",
+  "inputs": {
+    "frames": "sent_to_model",
+    "speech": "sent_to_model",
+    "captions": "not_fetched",
+    "title": "not_fetched",
+    "description": "not_fetched"
+  },
+  "summary": "A silent demo of a settings toggle. The switch changes its value label at once, and an unsaved-changes banner appears.",
+  "transcript": [],
+  "references": [
+    { "id": "f1", "kind": "frame", "atSeconds": 4, "note": "Settings panel open, toggle off." },
+    {
+      "id": "c1",
+      "kind": "clip",
+      "timeRange": { "startSeconds": 9, "endSeconds": 12 },
+      "note": "Toggle slides to on, and the value label changes to On."
+    },
+    { "id": "f2", "kind": "frame", "atSeconds": 13.5, "note": "Unsaved changes banner at the top of the panel." }
+  ],
+  "concepts": [
+    {
+      "name": "Toggle changes its value label at once",
+      "summary": "Switching the toggle updates the value label in the same clip.",
+      "confidence": "high",
+      "evidence": [
+        {
+          "sourceType": "frames",
+          "label": "visually_observed",
+          "timeRange": { "startSeconds": 9, "endSeconds": 12 },
+          "refs": ["c1"],
+          "note": "The toggle moves to on, and the label reads On."
+        }
+      ]
+    },
+    {
+      "name": "An unsaved-changes banner appears after a change",
+      "summary": "The banner appears at the top of the panel once the toggle has changed.",
+      "confidence": "high",
+      "evidence": [
+        {
+          "sourceType": "frames",
+          "label": "visually_observed",
+          "timeRange": { "startSeconds": 12, "endSeconds": 15 },
+          "refs": ["f2"],
+          "note": "The banner reads Unsaved changes."
+        },
+        {
+          "sourceType": "inference",
+          "label": "inferred",
+          "timeRange": null,
+          "refs": [],
+          "note": "The banner probably asks the user to save, but the demo never shows a Save action."
+        }
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "question": "Does the banner clear after Save? The demo never clicks Save.",
+      "timeRange": { "startSeconds": 12, "endSeconds": 15 }
+    }
+  ],
+  "limitations": ["The demo has no narration, so every claim is visual or inferred."]
+}

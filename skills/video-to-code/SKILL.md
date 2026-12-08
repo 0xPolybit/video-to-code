@@ -15,10 +15,10 @@ Turn a video into a plan for the current repository. Media analysis and repo ins
 ## Workflow
 
 1. **Analyze the video.** Call the `analyze_video` tool of the `video-to-code` MCP server with `video`, and `goal` if the developer gave one. Do not watch the video yourself or fetch its page.
-2. **Report what was analyzed.** Show the `coverage` fields and the `limitations`. Titles, descriptions and captions are not fetched, so the concepts rest on the video's frames and audio. If Gemini cannot access a YouTube link (it must be public), ask the developer for a local `.mp4` or `.webm` copy.
-3. **Present the concepts.** For each concept, show its name, confidence and evidence. Keep the evidence kinds apart:
-   - `shows`: visible in the video. Cite the timestamp range.
-   - `says`: spoken or on-screen text. Cite the timestamp. It is a claim, not a verified fact.
+2. **Report what was analyzed.** Show the `inputs` status and the `limitations`. Titles, descriptions and captions are not fetched, so the concepts rest on the video's frames and audio. If Gemini cannot access a YouTube link (it must be public), ask the developer for a local `.mp4` or `.webm` copy.
+3. **Present the concepts.** For each concept, show its name, confidence and evidence, then the `openQuestions`. Keep the labels apart:
+   - `visually_observed`: seen in the frames. Cite its `timeRange`, in seconds.
+   - `stated`: said or written (speech, captions, on-screen text). It is a claim, not a verified fact. If no frame shows what the narration describes, say so.
    - `inferred`: the model's conclusion. Label it as inference.
    Do not add timestamps, frames or claims that are not in the result.
 4. **Choose one concept.** If the developer named an idea, pick the closest concept and say which one. Otherwise ask which concept to plan.

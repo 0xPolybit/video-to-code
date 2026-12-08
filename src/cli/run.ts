@@ -41,7 +41,7 @@ function isAnalyzerKind(name: string): name is AnalyzerKind {
   return name === 'gemini' || name === 'mock';
 }
 
-function formatResult(result: AnalysisResult): string {
+export function formatResult(result: AnalysisResult): string {
   const lines = [
     `Analyzer: ${ANALYZER_LABELS[result.analyzer]}`,
     `Source:   ${result.source.kind} ${result.source.id}`,
@@ -51,9 +51,13 @@ function formatResult(result: AnalysisResult): string {
   result.concepts.forEach((concept, index) => {
     lines.push(`${index + 1}. ${concept.name} (confidence: ${concept.confidence})`, `   ${concept.summary}`);
     for (const item of concept.evidence) {
-      lines.push(`   - ${item.basis}${item.timestamp ? ` ${item.timestamp}` : ''}: ${item.note}`);
+      const range = item.timeRange ? ` ${item.timeRange.startSeconds}-${item.timeRange.endSeconds}s` : '';
+      lines.push(`   - ${item.label} (${item.sourceType}${range}): ${item.note}`);
     }
   });
+  if (result.openQuestions.length > 0) {
+    lines.push('', 'Open questions', ...result.openQuestions.map((item) => `- ${item.question}`));
+  }
   lines.push('', 'Limitations', ...result.limitations.map((limitation) => `- ${limitation}`));
   return `${lines.join('\n')}\n`;
 }

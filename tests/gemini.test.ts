@@ -18,14 +18,25 @@ const local: VideoSource = {
 
 const validOutput = JSON.stringify({
   summary: 'A search box that waits for typing to pause.',
+  transcript: [],
+  references: [{ id: 'c1', kind: 'clip', timeRange: { startSeconds: 12, endSeconds: 30 }, note: 'Results update.' }],
   concepts: [
     {
       name: 'Debounced search',
       summary: 'Delays the query until typing pauses.',
       confidence: 'high',
-      evidence: [{ basis: 'shows', timestamp: '00:12-00:30', note: 'Results update after a pause.' }],
+      evidence: [
+        {
+          sourceType: 'frames',
+          label: 'visually_observed',
+          timeRange: { startSeconds: 12, endSeconds: 30 },
+          refs: ['c1'],
+          note: 'Results update after a pause.',
+        },
+      ],
     },
   ],
+  openQuestions: [],
   limitations: [],
 });
 
@@ -182,9 +193,9 @@ describe('createGeminiVideoAnalyzer', () => {
     expect(await failureCode(analyzer.analyze({ source: youtube, goal: null }))).toBe('invalid_output');
   });
 
-  it('rejects JSON that breaks the schema, such as shows evidence without a timestamp', async () => {
+  it('rejects JSON that breaks the schema, such as visual evidence without a timeRange', async () => {
     const broken = JSON.parse(validOutput);
-    broken.concepts[0].evidence[0].timestamp = null;
+    broken.concepts[0].evidence[0].timeRange = null;
     const { analyzer } = analyzerWith({ output: JSON.stringify(broken) });
 
     const error = await analyzer.analyze({ source: youtube, goal: null }).catch((caught: unknown) => caught);

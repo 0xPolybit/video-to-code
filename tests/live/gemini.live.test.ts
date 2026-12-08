@@ -18,6 +18,6 @@ describe.skipIf(!live)('Gemini live smoke test', () => {
     const result = await analyzeVideo(analyzer, { video: 'https://www.youtube.com/watch?v=9hE5-98ZeCg' });
 
     expect(result.concepts.length).toBeGreaterThan(0);
-    expect(result.coverage.frames).toBe('sent_to_model');
+    expect(result.inputs.frames).toBe('sent_to_model');
   }, 600_000);
 });

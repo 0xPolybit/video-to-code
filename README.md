@@ -5,7 +5,7 @@ A Claude Code and Codex plugin that turns videos into codebase-specific implemen
 ## The workflow
 
 1. **Pick a video.** Give a public YouTube link, or a local `.mp4` or `.webm` file. Optionally name the idea you want to explore.
-2. **Analyze it.** Gemini watches the video and returns concepts. Each concept cites timestamps, and each piece of evidence is labeled as something the video shows, something a speaker or on-screen text says, or the model's inference.
+2. **Analyze it.** Gemini watches the video and returns concepts. Each concept cites timestamps in seconds, and each piece of evidence is labeled `visually_observed`, `stated` (said or written) or `inferred`. Open questions list what the video leaves unresolved.
 3. **Map one concept to your repo.** Your coding client searches the current repository, checks every path and symbol it names, and writes a plan: the behavior, the ordered changes, acceptance criteria, and tests.
 4. **Review the plan.** The workflow stops there. Your repo changes only when you explicitly ask for an implementation.
 
@@ -52,6 +52,17 @@ node dist/cli/main.js analyze ./demo.webm --json
 ```
 
 `--json` prints the full result for other tools. Exit codes: `0` success, `1` analysis error (the error code is printed, for example `missing_api_key`), `2` usage error.
+
+## Evidence format
+
+Every result has the same shape, defined in `src/analysis/schema.ts`:
+
+- `source` and `inputs`: what was analyzed, and whether each input was sent to the model or not fetched.
+- `transcript` (speech segments) and `references` (frame or clip IDs), with times in seconds.
+- `concepts`, each with `evidence`. An evidence item has a `sourceType`, a `label`, a `timeRange` in seconds (null for title and description), and `refs` to segments or references.
+- `openQuestions`: what the video leaves unresolved, such as narration that no frame shows.
+
+`frames` evidence is `visually_observed`. `on_screen_text`, `speech`, `captions`, `title` and `description` are `stated`. `inference` is `inferred`.
 
 ## Use it from Claude Code or Codex
 

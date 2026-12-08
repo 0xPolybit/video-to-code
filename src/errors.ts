@@ -9,6 +9,8 @@ export const ENGINE_ERROR_CODES = [
   'processing_timeout',
   'provider_error',
   'invalid_output',
+  'unreadable_media',
+  'ffmpeg_missing',
 ] as const;
 
 export type EngineErrorCode = (typeof ENGINE_ERROR_CODES)[number];

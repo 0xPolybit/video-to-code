@@ -81,7 +81,7 @@ export const SourceSchema = z.object({
   durationSeconds: z.number().positive().nullable().describe('Null until a duration is measured.'),
 });
 
-const InputStatusSchema = z.enum(['sent_to_model', 'not_fetched']);
+const InputStatusSchema = z.enum(['sent_to_model', 'not_fetched', 'unavailable']);
 
 export const InputsSchema = z.object({
   frames: InputStatusSchema,

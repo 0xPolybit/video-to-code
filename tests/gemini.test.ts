@@ -2,6 +2,7 @@ import { ApiError } from '@google/genai';
 import { describe, expect, it, vi } from 'vitest';
 import { buildPrompt, createGeminiVideoAnalyzer, type GeminiClient } from '../src/analysis/gemini.js';
 import { EngineError, type EngineErrorCode } from '../src/errors.js';
+import type { MediaBundle } from '../src/media/prepare.js';
 import type { VideoSource } from '../src/sources/index.js';
 
 const youtube: VideoSource = {
@@ -14,6 +15,15 @@ const local: VideoSource = {
   path: 'C:/clips/demo.webm',
   fileName: 'demo.webm',
   mimeType: 'video/webm',
+};
+
+const media: MediaBundle = {
+  dir: 'C:/tmp/vtc-media',
+  durationSeconds: 4,
+  hasAudio: true,
+  frames: [{ id: 'f1', atSeconds: 0, dense: false, data: 'AAAA' }],
+  audio: 'C:/tmp/vtc-media/audio.wav',
+  limitations: [],
 };
 
 const validOutput = JSON.stringify({
@@ -117,23 +127,37 @@ describe('createGeminiVideoAnalyzer', () => {
     expect(analysis.concepts[0]?.name).toBe('Debounced search');
   });
 
-  it('uploads a local file, waits for ACTIVE, analyzes it, then deletes the upload', async () => {
+  it('uploads the audio, waits for ACTIVE, analyzes the frames, then deletes the upload', async () => {
     const { analyzer, calls, fake } = analyzerWith({});
 
-    await analyzer.analyze({ source: local, goal: null });
+    await analyzer.analyze({ source: local, goal: null, media });
 
     expect(calls).toEqual(['upload', 'get', 'create', 'delete']);
     expect(fake.interactions.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        input: [{ type: 'video', uri: 'https://files.example/abc', mime_type: 'video/webm' }, expect.any(Object)],
+        input: expect.arrayContaining([{ type: 'audio', uri: 'https://files.example/abc', mime_type: 'audio/wav' }]),
       }),
+    );
+  });
+
+  it('sends frames without an upload when the file has no audio track', async () => {
+    const { analyzer, calls, fake } = analyzerWith({});
+
+    await analyzer.analyze({ source: local, goal: null, media: { ...media, audio: null, hasAudio: false } });
+
+    expect(calls).toEqual(['create']);
+    expect(fake.interactions.create).toHaveBeenCalledWith(
+      expect.objectContaining({ input: expect.arrayContaining([expect.objectContaining({ type: 'image' })]) }),
+    );
+    expect(fake.interactions.create).not.toHaveBeenCalledWith(
+      expect.objectContaining({ input: expect.arrayContaining([expect.objectContaining({ type: 'audio' })]) }),
     );
   });
 
   it('polls the upload until it is ACTIVE', async () => {
     const { analyzer, calls, sleep } = analyzerWith({ fileStates: ['PROCESSING', 'PROCESSING', 'ACTIVE'] });
 
-    await analyzer.analyze({ source: local, goal: null });
+    await analyzer.analyze({ source: local, goal: null, media });
 
     expect(calls).toEqual(['upload', 'get', 'get', 'get', 'create', 'delete']);
     expect(sleep).toHaveBeenCalledTimes(2);
@@ -142,14 +166,14 @@ describe('createGeminiVideoAnalyzer', () => {
   it('reports a FAILED upload and still deletes it', async () => {
     const { analyzer, calls } = analyzerWith({ fileStates: ['PROCESSING', 'FAILED'] });
 
-    expect(await failureCode(analyzer.analyze({ source: local, goal: null }))).toBe('processing_failed');
+    expect(await failureCode(analyzer.analyze({ source: local, goal: null, media }))).toBe('processing_failed');
     expect(calls.at(-1)).toBe('delete');
   });
 
   it('gives up after maxPolls and still deletes the upload', async () => {
     const { analyzer, calls } = analyzerWith({ fileStates: ['PROCESSING'] }, { maxPolls: 3 });
 
-    expect(await failureCode(analyzer.analyze({ source: local, goal: null }))).toBe('processing_timeout');
+    expect(await failureCode(analyzer.analyze({ source: local, goal: null, media }))).toBe('processing_timeout');
     expect(calls.filter((call) => call === 'get')).toHaveLength(3);
     expect(calls.at(-1)).toBe('delete');
   });
@@ -157,7 +181,7 @@ describe('createGeminiVideoAnalyzer', () => {
   it('keeps the analysis when deleting the upload fails', async () => {
     const { analyzer } = analyzerWith({ deleteError: new Error('network down') });
 
-    const analysis = await analyzer.analyze({ source: local, goal: null });
+    const analysis = await analyzer.analyze({ source: local, goal: null, media });
 
     expect(analysis.concepts).toHaveLength(1);
   });
@@ -209,5 +233,10 @@ describe('buildPrompt', () => {
   it('names the goal when one is given and says so when none is', () => {
     expect(buildPrompt('debounce')).toContain('Focus on ideas related to this goal: debounce');
     expect(buildPrompt(null)).toContain('No goal was given');
+  });
+
+  it('says whether sampled frames come with audio', () => {
+    expect(buildPrompt(null, media)).toContain('The audio track is attached');
+    expect(buildPrompt(null, { ...media, audio: null, hasAudio: false })).toContain('no audio track');
   });
 });

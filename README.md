@@ -14,6 +14,7 @@ The `video-to-code` CLI runs steps 1 and 2 on its own. Claude Code and Codex run
 ## Requirements
 
 - Node.js 22.12 or later, and pnpm.
+- FFmpeg, with `ffmpeg` and `ffprobe` on PATH, for local `.mp4` and `.webm` files.
 - For real analysis, a Gemini API key in `GEMINI_API_KEY` (or `GOOGLE_API_KEY`). The mock analyzer needs no key.
 
 ## Build
@@ -86,9 +87,10 @@ This plugin does not bundle its MCP server for Codex, so the last command regist
 ## Inputs and limits
 
 - Accepted: public `https://` YouTube links (youtube.com, m.youtube.com, youtu.be, shorts) and absolute paths to local `.mp4` or `.webm` files up to 2 GB.
-- Analyzed: video frames and audio. Titles, descriptions and caption tracks are not fetched, and the result says so.
+- Analyzed: for YouTube, the video itself. For local files, FFmpeg samples a frame every few seconds, plus a frame every 0.5 seconds in up to 8 fast-change windows, and extracts the audio track when there is one. Titles, descriptions and caption tracks are not fetched.
+- The result lists the sampling limits, and marks speech `unavailable` when a local file has no audio track.
 - Private or unlisted YouTube videos cannot be analyzed. Use a local copy instead.
-- Any absolute `.mp4` or `.webm` path passed to the tool is uploaded to Gemini.
+- For any absolute `.mp4` or `.webm` path passed to the tool, the sampled frames and audio are sent to Gemini. The whole file is not uploaded.
 - First release: YouTube and local MP4/WebM only. Instagram, X and long-video analysis come later.
 - The Gemini YouTube feature is in preview. The default model ID comes from the Gemini docs examples and has not been run live. Set `VIDEO_TO_CODE_MODEL` to use another model.
 - Marketplace install from GitHub does not work yet, because `dist/` is not committed. Build locally first.

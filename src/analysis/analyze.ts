@@ -1,29 +1,84 @@
+import { rm } from 'node:fs/promises';
+import { EngineError } from '../errors.js';
+import { type MediaBundle, prepareLocalMedia } from '../media/prepare.js';
 import { resolveVideoSource, type VideoSource } from '../sources/index.js';
 import type { AnalysisResult, AnalyzeRequest, AnalyzerName, ModelAnalysis } from './schema.js';
 
-/** Turns one resolved video and the goal into a model analysis. The mock reads no media. */
+/** Turns one resolved video, the goal and any sampled media into a model analysis. The mock reads no media. */
 export interface VideoAnalyzer {
   readonly name: AnalyzerName;
-  analyze(input: { source: VideoSource; goal: string | null }): Promise<ModelAnalysis>;
+  analyze(input: { source: VideoSource; goal: string | null; media?: MediaBundle | null }): Promise<ModelAnalysis>;
 }
 
 const ENGINE_LIMITATION = 'Title, description and caption tracks were not fetched.';
+const FRAME_TOLERANCE = 0.01;
 
-/** Validates the input, runs the analyzer, and returns the result with source and inputs filled in. */
-export async function analyzeVideo(analyzer: VideoAnalyzer, request: AnalyzeRequest): Promise<AnalysisResult> {
+/** Frame references must match a sampled frame, and no cited time may pass the end of the video. */
+function verifyTimes(analysis: ModelAnalysis, media: MediaBundle | null): void {
+  if (!media) return;
+  const sampled = new Map(media.frames.map((frame) => [frame.id, frame.atSeconds]));
+  for (const reference of analysis.references) {
+    if (reference.kind !== 'frame') continue;
+    const at = sampled.get(reference.id);
+    if (at === undefined || Math.abs(at - reference.atSeconds) > FRAME_TOLERANCE) {
+      throw new EngineError('invalid_output', `Frame reference ${reference.id} does not match a sampled frame.`);
+    }
+  }
+  const ends = [
+    ...analysis.transcript.map((segment) => segment.timeRange.endSeconds),
+    ...analysis.references.map((reference) =>
+      reference.kind === 'frame' ? reference.atSeconds : reference.timeRange.endSeconds,
+    ),
+    ...analysis.concepts.flatMap((concept) =>
+      concept.evidence.flatMap((item) => (item.timeRange ? [item.timeRange.endSeconds] : [])),
+    ),
+    ...analysis.openQuestions.flatMap((question) => (question.timeRange ? [question.timeRange.endSeconds] : [])),
+  ];
+  if (ends.some((end) => end > media.durationSeconds)) {
+    throw new EngineError(
+      'invalid_output',
+      `The analysis cites a time past the ${media.durationSeconds.toFixed(1)} s end of the video.`,
+    );
+  }
+}
+
+/** Validates the input, samples local media, runs the analyzer, and returns the result with source and inputs filled in. */
+export async function analyzeVideo(
+  analyzer: VideoAnalyzer,
+  request: AnalyzeRequest,
+  prepare = prepareLocalMedia,
+): Promise<AnalysisResult> {
   const source = await resolveVideoSource(request.video);
   const goal = request.goal?.trim() || null;
-  const analysis = await analyzer.analyze({ source, goal });
-  const media = analyzer.name === 'gemini' ? 'sent_to_model' : 'not_fetched';
-  return {
-    analyzer: analyzer.name,
-    source:
-      source.kind === 'youtube'
-        ? { kind: 'youtube', id: source.videoId, url: source.url, mimeType: null, durationSeconds: null }
-        : { kind: 'local', id: source.fileName, url: null, mimeType: source.mimeType, durationSeconds: null },
-    goal,
-    inputs: { frames: media, speech: media, captions: 'not_fetched', title: 'not_fetched', description: 'not_fetched' },
-    ...analysis,
-    limitations: [ENGINE_LIMITATION, ...analysis.limitations],
-  };
+  const media = source.kind === 'local' ? await prepare(source.path) : null;
+  try {
+    const analysis = await analyzer.analyze({ source, goal, media });
+    verifyTimes(analysis, media);
+    const read = analyzer.name === 'gemini' ? 'sent_to_model' : 'not_fetched';
+    return {
+      analyzer: analyzer.name,
+      source:
+        source.kind === 'youtube'
+          ? { kind: 'youtube', id: source.videoId, url: source.url, mimeType: null, durationSeconds: null }
+          : {
+              kind: 'local',
+              id: source.fileName,
+              url: null,
+              mimeType: source.mimeType,
+              durationSeconds: media?.durationSeconds ?? null,
+            },
+      goal,
+      inputs: {
+        frames: read,
+        speech: media && !media.hasAudio ? 'unavailable' : read,
+        captions: 'not_fetched',
+        title: 'not_fetched',
+        description: 'not_fetched',
+      },
+      ...analysis,
+      limitations: [ENGINE_LIMITATION, ...(media?.limitations ?? []), ...analysis.limitations],
+    };
+  } finally {
+    if (media) await rm(media.dir, { recursive: true, force: true });
+  }
 }

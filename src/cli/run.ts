@@ -45,6 +45,7 @@ export function formatResult(result: AnalysisResult): string {
   const lines = [
     `Analyzer: ${ANALYZER_LABELS[result.analyzer]}`,
     `Source:   ${result.source.kind} ${result.source.id}`,
+    `Inputs:   frames ${result.inputs.frames}, speech ${result.inputs.speech}`,
   ];
   if (result.goal) lines.push(`Goal:     ${result.goal}`);
   lines.push('', result.summary, '', 'Concepts');

@@ -37,7 +37,11 @@ const modelAnalysis: ModelAnalysis = {
 
 describe('analyzeVideo', () => {
   it('passes the resolved source and trimmed goal to the analyzer and fills in source and inputs', async () => {
-    const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn(async () => modelAnalysis) };
+    const analyzer: VideoAnalyzer = {
+      name: 'gemini',
+      fetchesYouTubeMetadata: false,
+      analyze: vi.fn(async () => modelAnalysis),
+    };
 
     const result = await analyzeVideo(analyzer, { video: VIDEO_URL, goal: '  debounce  ' });
 
@@ -66,7 +70,11 @@ describe('analyzeVideo', () => {
   });
 
   it('keeps the engine limitation first and appends the model limitations', async () => {
-    const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn(async () => modelAnalysis) };
+    const analyzer: VideoAnalyzer = {
+      name: 'gemini',
+      fetchesYouTubeMetadata: false,
+      analyze: vi.fn(async () => modelAnalysis),
+    };
 
     const result = await analyzeVideo(analyzer, { video: VIDEO_URL });
 
@@ -76,7 +84,7 @@ describe('analyzeVideo', () => {
   });
 
   it('rejects an invalid source without calling the analyzer', async () => {
-    const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn() };
+    const analyzer: VideoAnalyzer = { name: 'gemini', fetchesYouTubeMetadata: false, analyze: vi.fn() };
 
     const error = await analyzeVideo(analyzer, { video: 'https://vimeo.com/1' }).catch((caught: unknown) => caught);
 
@@ -91,6 +99,32 @@ describe('analyzeVideo', () => {
     expect(result.inputs.frames).toBe('not_fetched');
     expect(result.inputs.speech).toBe('not_fetched');
     expect(AnalysisResultSchema.safeParse(result).success).toBe(true);
+  });
+});
+
+describe('title and description inputs', () => {
+  it('reports YouTube metadata as sent when the analyzer fetches it', async () => {
+    const analyzer: VideoAnalyzer = {
+      name: 'gemini',
+      fetchesYouTubeMetadata: true,
+      analyze: vi.fn(async () => modelAnalysis),
+    };
+
+    const result = await analyzeVideo(analyzer, { video: VIDEO_URL });
+
+    expect(result.inputs).toMatchObject({ title: 'sent_to_model', description: 'sent_to_model' });
+  });
+
+  it('reports YouTube metadata as not fetched when no YouTube key is configured', async () => {
+    const analyzer: VideoAnalyzer = {
+      name: 'gemini',
+      fetchesYouTubeMetadata: false,
+      analyze: vi.fn(async () => modelAnalysis),
+    };
+
+    const result = await analyzeVideo(analyzer, { video: VIDEO_URL });
+
+    expect(result.inputs).toMatchObject({ title: 'not_fetched', description: 'not_fetched' });
   });
 });
 
@@ -142,7 +176,11 @@ describe('analyzeVideo with sampled local media', () => {
   it('reports the duration, marks missing audio as unavailable, and keeps the sampling limits', async () => {
     const { clip, media, cleanup } = await setup();
     try {
-      const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn(async () => sampled) };
+      const analyzer: VideoAnalyzer = {
+        name: 'gemini',
+        fetchesYouTubeMetadata: false,
+        analyze: vi.fn(async () => sampled),
+      };
 
       const result = await analyzeVideo(analyzer, { video: clip }, async () => media);
 
@@ -165,7 +203,11 @@ describe('analyzeVideo with sampled local media', () => {
         references: [{ id: 'f9', kind: 'frame', atSeconds: 0, note: 'Made up.' }],
         concepts: [{ ...concept, evidence: [{ ...frameEvidence, refs: ['f9'] }] }],
       };
-      const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn(async () => wrong) };
+      const analyzer: VideoAnalyzer = {
+        name: 'gemini',
+        fetchesYouTubeMetadata: false,
+        analyze: vi.fn(async () => wrong),
+      };
 
       const error = await analyzeVideo(analyzer, { video: clip }, async () => media).catch((c: unknown) => c);
 
@@ -183,7 +225,11 @@ describe('analyzeVideo with sampled local media', () => {
         ...sampled,
         references: [{ id: 'f1', kind: 'frame', atSeconds: 1, note: 'Late.' }],
       };
-      const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn(async () => wrong) };
+      const analyzer: VideoAnalyzer = {
+        name: 'gemini',
+        fetchesYouTubeMetadata: false,
+        analyze: vi.fn(async () => wrong),
+      };
 
       const error = await analyzeVideo(analyzer, { video: clip }, async () => media).catch((c: unknown) => c);
 
@@ -200,7 +246,11 @@ describe('analyzeVideo with sampled local media', () => {
         ...sampled,
         concepts: [{ ...concept, evidence: [{ ...frameEvidence, timeRange: { startSeconds: 3, endSeconds: 9 } }] }],
       };
-      const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn(async () => late) };
+      const analyzer: VideoAnalyzer = {
+        name: 'gemini',
+        fetchesYouTubeMetadata: false,
+        analyze: vi.fn(async () => late),
+      };
 
       const error = await analyzeVideo(analyzer, { video: clip }, async () => media).catch((c: unknown) => c);
 
@@ -216,6 +266,7 @@ describe('analyzeVideo with sampled local media', () => {
     try {
       const analyzer: VideoAnalyzer = {
         name: 'gemini',
+        fetchesYouTubeMetadata: false,
         analyze: vi.fn(async () => {
           throw new Error('boom');
         }),

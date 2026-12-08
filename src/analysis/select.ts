@@ -13,6 +13,7 @@ export function createAnalyzer(kind: AnalyzerKind, env: NodeJS.ProcessEnv): Vide
   if (!apiKey) {
     return {
       name: 'gemini',
+      fetchesYouTubeMetadata: false,
       analyze: async () => {
         throw new EngineError('missing_api_key', 'Set GEMINI_API_KEY in the environment that starts this process.');
       },
@@ -23,5 +24,10 @@ export function createAnalyzer(kind: AnalyzerKind, env: NodeJS.ProcessEnv): Vide
     // Bounded: 3 attempts for 408, 429 and 5xx responses, and a 10-minute ceiling per request.
     httpOptions: { timeout: 600_000, retryOptions: { attempts: 3, initialDelay: 1, maxDelay: 8 } },
   });
-  return createGeminiVideoAnalyzer({ client, model: env.VIDEO_TO_CODE_MODEL || DEFAULT_GEMINI_MODEL });
+  return createGeminiVideoAnalyzer({
+    client,
+    model: env.VIDEO_TO_CODE_MODEL || DEFAULT_GEMINI_MODEL,
+    // With a YouTube Data API key, YouTube links also send their title and description.
+    youtube: env.YOUTUBE_API_KEY ? { apiKey: env.YOUTUBE_API_KEY } : undefined,
+  });
 }

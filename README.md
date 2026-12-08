@@ -16,6 +16,7 @@ The `video-to-code` CLI runs steps 1 and 2 on its own. Claude Code and Codex run
 - Node.js 22.12 or later, and pnpm.
 - FFmpeg, with `ffmpeg` and `ffprobe` on PATH, for local `.mp4` and `.webm` files.
 - For real analysis, a Gemini API key in `GEMINI_API_KEY` (or `GOOGLE_API_KEY`). The mock analyzer needs no key.
+- Optional: `YOUTUBE_API_KEY`, a YouTube Data API v3 key. With it, a YouTube link also sends its title and description. Without it, they are reported as not fetched.
 
 ## Build
 
@@ -89,7 +90,7 @@ This plugin does not bundle its MCP server for Codex, so the last command regist
 - Accepted: public `https://` YouTube links (youtube.com, m.youtube.com, youtu.be, shorts) and absolute paths to local `.mp4` or `.webm` files up to 2 GB.
 - Analyzed: for YouTube, the video itself. For local files, FFmpeg samples a frame every few seconds, plus a frame every 0.5 seconds in up to 8 fast-change windows, and extracts the audio track when there is one. Titles, descriptions and caption tracks are not fetched.
 - The result lists the sampling limits, and marks speech `unavailable` when a local file has no audio track.
-- Private or unlisted YouTube videos cannot be analyzed. Use a local copy instead.
+- Gemini analyzes only public YouTube videos. A private, unlisted or removed link fails, and with `YOUTUBE_API_KEY` set it fails early with `youtube_unavailable`. A provider limit fails with `provider_limit`. For any of these, use a local `.mp4` or `.webm` copy instead.
 - For any absolute `.mp4` or `.webm` path passed to the tool, the sampled frames and audio are sent to Gemini. The whole file is not uploaded.
 - First release: YouTube and local MP4/WebM only. Instagram, X and long-video analysis come later.
 - The Gemini YouTube feature is in preview. The default model ID comes from the Gemini docs examples and has not been run live. Set `VIDEO_TO_CODE_MODEL` to use another model.
@@ -107,7 +108,7 @@ pnpm build       # emits dist/
 
 CI (`.github/workflows/ci.yml`) runs these on Node 22 and 24, then runs the built CLI with the mock analyzer. It uses no secrets.
 
-The live smoke test calls Gemini and uses your quota, so it runs only on request (POSIX shell):
+The only live smoke test (`tests/live/gemini.live.test.ts`) sends a public YouTube example to Gemini. It uses your quota, so it runs only on request (POSIX shell):
 
 ```sh
 VIDEO_TO_CODE_LIVE=1 GEMINI_API_KEY=your-key pnpm test tests/live

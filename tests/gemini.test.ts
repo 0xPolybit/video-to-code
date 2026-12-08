@@ -188,13 +188,15 @@ describe('createGeminiVideoAnalyzer', () => {
 
   it('reports an SDK failure with its HTTP status and no raw message', async () => {
     const { analyzer } = analyzerWith({
-      createError: new ApiError({ message: 'secret detail', status: 429 }),
+      createError: new ApiError({ message: 'secret detail', status: 500 }),
     });
 
     const error = await analyzer.analyze({ source: youtube, goal: null }).catch((caught: unknown) => caught);
 
     expect((error as EngineError).code).toBe('provider_error');
-    expect((error as EngineError).message).toBe('Gemini request failed (HTTP 429).');
+    expect((error as EngineError).message).toBe(
+      'Gemini request failed (HTTP 500). Use a local .mp4 or .webm copy instead.',
+    );
   });
 
   it('reports an interaction that did not complete', async () => {
@@ -226,6 +228,73 @@ describe('createGeminiVideoAnalyzer', () => {
 
     expect((error as EngineError).code).toBe('invalid_output');
     expect((error as EngineError).message).toContain('concepts.0.evidence.0');
+  });
+});
+
+describe('YouTube title and description', () => {
+  it('fetches them and quotes them in the prompt', async () => {
+    const { client, fake } = fakeClient({});
+    const youtubeFetch = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({ items: [{ snippet: { title: 'Debounce demo', description: 'Typing pauses.' } }] }),
+          {
+            status: 200,
+          },
+        ),
+    );
+    const analyzer = createGeminiVideoAnalyzer({
+      client,
+      model: 'test-model',
+      youtube: { apiKey: 'k', fetch: youtubeFetch as unknown as typeof fetch },
+    });
+
+    await analyzer.analyze({ source: youtube, goal: null });
+
+    expect(youtubeFetch).toHaveBeenCalledTimes(1);
+    expect(fake.interactions.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        input: expect.arrayContaining([
+          expect.objectContaining({ type: 'text', text: expect.stringContaining('"Debounce demo"') }),
+        ]),
+      }),
+    );
+  });
+
+  it('stops before calling Gemini when the API reports no public video', async () => {
+    const { client, fake } = fakeClient({});
+    const youtubeFetch = vi.fn(async () => new Response(JSON.stringify({ items: [] }), { status: 200 }));
+    const analyzer = createGeminiVideoAnalyzer({
+      client,
+      model: 'test-model',
+      youtube: { apiKey: 'k', fetch: youtubeFetch as unknown as typeof fetch },
+    });
+
+    expect(await failureCode(analyzer.analyze({ source: youtube, goal: null }))).toBe('youtube_unavailable');
+    expect(fake.interactions.create).not.toHaveBeenCalled();
+  });
+
+  it('reports that it fetches metadata only when a YouTube key is configured', () => {
+    const { client } = fakeClient({});
+
+    expect(createGeminiVideoAnalyzer({ client, model: 'm' }).fetchesYouTubeMetadata).toBe(false);
+    expect(createGeminiVideoAnalyzer({ client, model: 'm', youtube: { apiKey: 'k' } }).fetchesYouTubeMetadata).toBe(
+      true,
+    );
+  });
+
+  it('offers a local copy when Gemini fails on a YouTube link', async () => {
+    const { analyzer } = analyzerWith({ createError: new ApiError({ message: 'x', status: 500 }) });
+
+    const error = await analyzer.analyze({ source: youtube, goal: null }).catch((caught: unknown) => caught);
+
+    expect((error as EngineError).message).toContain('local .mp4 or .webm copy');
+  });
+
+  it('maps a 429 from Gemini to provider_limit', async () => {
+    const { analyzer } = analyzerWith({ createError: new ApiError({ message: 'x', status: 429 }) });
+
+    expect(await failureCode(analyzer.analyze({ source: youtube, goal: null }))).toBe('provider_limit');
   });
 });
 

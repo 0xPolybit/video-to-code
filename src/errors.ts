@@ -11,6 +11,8 @@ export const ENGINE_ERROR_CODES = [
   'invalid_output',
   'unreadable_media',
   'ffmpeg_missing',
+  'youtube_unavailable',
+  'provider_limit',
 ] as const;
 
 export type EngineErrorCode = (typeof ENGINE_ERROR_CODES)[number];

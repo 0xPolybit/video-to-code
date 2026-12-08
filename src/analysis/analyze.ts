@@ -7,6 +7,8 @@ import type { AnalysisResult, AnalyzeRequest, AnalyzerName, ModelAnalysis } from
 /** Turns one resolved video, the goal and any sampled media into a model analysis. The mock reads no media. */
 export interface VideoAnalyzer {
   readonly name: AnalyzerName;
+  /** True when a YouTube link's title and description are fetched and sent to the model. */
+  readonly fetchesYouTubeMetadata: boolean;
   analyze(input: { source: VideoSource; goal: string | null; media?: MediaBundle | null }): Promise<ModelAnalysis>;
 }
 
@@ -55,6 +57,7 @@ export async function analyzeVideo(
     const analysis = await analyzer.analyze({ source, goal, media });
     verifyTimes(analysis, media);
     const read = analyzer.name === 'gemini' ? 'sent_to_model' : 'not_fetched';
+    const metadata = source.kind === 'youtube' && analyzer.fetchesYouTubeMetadata ? 'sent_to_model' : 'not_fetched';
     return {
       analyzer: analyzer.name,
       source:
@@ -72,8 +75,8 @@ export async function analyzeVideo(
         frames: read,
         speech: media && !media.hasAudio ? 'unavailable' : read,
         captions: 'not_fetched',
-        title: 'not_fetched',
-        description: 'not_fetched',
+        title: metadata,
+        description: metadata,
       },
       ...analysis,
       limitations: [ENGINE_LIMITATION, ...(media?.limitations ?? []), ...analysis.limitations],

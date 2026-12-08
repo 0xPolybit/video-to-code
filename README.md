@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="Video to Code: turn a video into a code plan" width="800">
+<img src="assets/readme-banner.png" alt="Video to Code: turn a video into a code plan" width="800">
 
 <h1>Video to Code</h1>
 

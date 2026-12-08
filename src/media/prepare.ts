@@ -1,6 +1,7 @@
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { EngineError } from '../errors.js';
 import { probe, runTool } from './ffmpeg.js';
 
 /** Sampled frames and audio from one local file. The caller removes `dir` when analysis ends. */
@@ -16,8 +17,17 @@ export interface MediaBundle {
 export const BASE_FRAME_CAP = 60;
 export const DENSE_WINDOW_CAP = 8;
 const SCENE_THRESHOLD = 0.3;
-const DENSE_STEP = 0.5;
+export const DENSE_STEP = 0.5;
 const WINDOW_PAD = 1;
+
+/** Processing bound: a local video longer than this is refused before any frame is sampled. */
+export const MAX_DURATION_SECONDS = 30 * 60;
+
+export function assertDuration(durationSeconds: number): void {
+  if (durationSeconds > MAX_DURATION_SECONDS) {
+    throw new EngineError('media_too_long', `The video is longer than ${MAX_DURATION_SECONDS / 60} minutes.`);
+  }
+}
 
 /** Seconds between base frames: at least one second, and at most BASE_FRAME_CAP frames in total. */
 export function baseInterval(durationSeconds: number): number {
@@ -37,7 +47,7 @@ export function windowsAround(changes: number[], durationSeconds: number): { sta
   return windows;
 }
 
-async function framesWithPrefix(dir: string, prefix: string): Promise<string[]> {
+export async function framesWithPrefix(dir: string, prefix: string): Promise<string[]> {
   const names = await readdir(dir);
   return names
     .filter((name) => name.startsWith(prefix) && name.endsWith('.jpg'))
@@ -68,6 +78,7 @@ async function sceneChanges(path: string): Promise<number[]> {
 /** Samples a local file with FFmpeg: evenly spaced frames, denser frames around fast changes, and the audio track. */
 export async function prepareLocalMedia(path: string): Promise<MediaBundle> {
   const { durationSeconds, hasAudio } = await probe(path);
+  assertDuration(durationSeconds);
   const dir = await mkdtemp(join(tmpdir(), 'vtc-media-'));
   try {
     const interval = baseInterval(durationSeconds);

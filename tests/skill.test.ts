@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENGINE_ERROR_CODES } from '../src/errors.js';
-import { ANALYZE_TOOL, readSkill } from '../src/skill/contract.js';
+import { ANALYZE_TOOL, INSPECT_TOOL, readSkill } from '../src/skill/contract.js';
 
 describe('shared skill contract', () => {
   const skill = readSkill();
@@ -9,8 +9,9 @@ describe('shared skill contract', () => {
     expect(skill).toMatch(/^---\nname: video-to-code\ndescription: .+\n---\n/);
   });
 
-  it('calls the MCP tool that the server registers', () => {
+  it('names the MCP tools the server registers', () => {
     expect(skill).toContain(`\`${ANALYZE_TOOL}\``);
+    expect(skill).toContain(`\`${INSPECT_TOOL}\``);
   });
 
   it('documents every error code the engine can return', () => {

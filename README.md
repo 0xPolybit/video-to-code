@@ -85,9 +85,16 @@ codex mcp add video-to-code -- node /path/to/video-to-code/dist/mcp/main.js
 
 This plugin does not bundle its MCP server for Codex, so the last command registers it once. Then ask your client, for example: "Use video-to-code on https://youtu.be/... and plan its debounced search idea for this repo."
 
+## MCP tools
+
+- `analyze_video` takes a YouTube link or a local file. It returns an `analysisId` and a `brief`: concepts with evidence labels, inputs, open questions and limitations. Earlier versions returned the brief at the top level.
+- `inspect_segment` takes an `analysisId` and a range of at most 60 seconds. For a local file it re-samples that range densely and returns detailed evidence. YouTube links return `reinspection_unsupported`.
+
+The server keeps the 20 most recent analyses in memory, so an older `analysisId` returns `unknown_analysis`. Analysis IDs last only as long as the server session. Temporary media is removed after each call.
+
 ## Inputs and limits
 
-- Accepted: public `https://` YouTube links (youtube.com, m.youtube.com, youtu.be, shorts) and absolute paths to local `.mp4` or `.webm` files up to 2 GB.
+- Accepted: public `https://` YouTube links (youtube.com, m.youtube.com, youtu.be, shorts) and absolute paths to local `.mp4` or `.webm` files up to 1 GB and 30 minutes long (`media_too_long` above that).
 - Analyzed: for YouTube, the video itself. For local files, FFmpeg samples a frame every few seconds, plus a frame every 0.5 seconds in up to 8 fast-change windows, and extracts the audio track when there is one. Titles, descriptions and caption tracks are not fetched.
 - The result lists the sampling limits, and marks speech `unavailable` when a local file has no audio track.
 - Gemini analyzes only public YouTube videos. With `YOUTUBE_API_KEY` set, a private or removed link fails early with `youtube_unavailable`. An unlisted link can pass the lookup and still fail inside Gemini with `provider_error`. A provider limit fails with `provider_limit`. For any of these, use a local `.mp4` or `.webm` copy instead.

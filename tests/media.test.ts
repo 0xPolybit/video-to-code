@@ -8,7 +8,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../src/cli/run.js';
 import { EngineError } from '../src/errors.js';
 import { probe } from '../src/media/ffmpeg.js';
-import { baseInterval, prepareLocalMedia, windowsAround } from '../src/media/prepare.js';
+import { assertDuration, baseInterval, prepareLocalMedia, windowsAround } from '../src/media/prepare.js';
+import { prepareSegment } from '../src/media/segment.js';
 
 const exec = promisify(execFile);
 
@@ -29,6 +30,13 @@ describe('sampling rules', () => {
       { start: 0, end: 2.5 },
       { start: 8, end: 10 },
     ]);
+  });
+});
+
+describe('duration bound', () => {
+  it('accepts videos up to 30 minutes and refuses longer ones', () => {
+    expect(() => assertDuration(1800)).not.toThrow();
+    expect(() => assertDuration(1801)).toThrow(EngineError);
   });
 });
 
@@ -135,6 +143,16 @@ describe.skipIf(!ffmpegInstalled)('local media with FFmpeg', () => {
       expect(dense.length).toBeGreaterThan(0);
       expect(dense.every((frame) => frame.atSeconds >= 0 && frame.atSeconds <= media.durationSeconds)).toBe(true);
       expect(media.limitations.join(' ')).toMatch(/fast-change window/);
+    } finally {
+      await rm(media.dir, { recursive: true, force: true });
+    }
+  });
+
+  it('samples only the requested range of a local file', async () => {
+    const media = await prepareSegment(fast, 1, 2, 4, false);
+    try {
+      expect(media.frames.length).toBeGreaterThan(0);
+      expect(media.frames.every((frame) => frame.dense && frame.atSeconds >= 1 && frame.atSeconds <= 2)).toBe(true);
     } finally {
       await rm(media.dir, { recursive: true, force: true });
     }

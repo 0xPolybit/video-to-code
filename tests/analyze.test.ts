@@ -79,8 +79,21 @@ describe('analyzeVideo', () => {
     const result = await analyzeVideo(analyzer, { video: VIDEO_URL });
 
     expect(result.goal).toBeNull();
-    expect(result.limitations[0]).toMatch(/Title, description and caption tracks were not fetched/);
+    expect(result.limitations[0]).toBe('Caption tracks were not fetched.');
     expect(result.limitations.at(-1)).toBe('Audio is unclear between 02:00 and 02:10.');
+  });
+
+  it('does not call title or description unfetched when the analyzer sent them', async () => {
+    const analyzer: VideoAnalyzer = {
+      name: 'gemini',
+      fetchesYouTubeMetadata: true,
+      analyze: vi.fn(async () => modelAnalysis),
+    };
+
+    const result = await analyzeVideo(analyzer, { video: VIDEO_URL });
+
+    expect(result.inputs.title).toBe('sent_to_model');
+    expect(result.limitations.some((line) => /title|description/i.test(line))).toBe(false);
   });
 
   it('rejects an invalid source without calling the analyzer', async () => {

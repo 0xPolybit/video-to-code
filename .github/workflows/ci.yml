@@ -28,6 +28,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      # The planning fixture has its own tests, which the root Vitest run excludes.
+      - run: node --test
+        working-directory: tests/fixtures/planning/repo
       - run: pnpm build
       # Offline smoke test of the built CLI. CI sets no API key, so this uses the mock analyzer.
       - run: node dist/cli/main.js analyze "https://youtu.be/aBcDeFgHiJk" --analyzer mock

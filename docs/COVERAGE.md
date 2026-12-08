@@ -48,5 +48,5 @@ Environment, 2026-12-08: Windows 11 with Git Bash, Node 24.20.0, pnpm 11.19.0, F
 | Check | Result |
 | --- | --- |
 | `pnpm lint`, `pnpm typecheck`, `pnpm build` | Pass. CI runs them on Node 22 and 24. |
-| `pnpm test` | 129 passed, 1 skipped (the live test, which needs a key). |
+| `pnpm test` | 130 passed, 1 skipped (the live test, which needs a key). |
 | Fixture repo tests (`node --test` in `tests/fixtures/planning/repo`) | Pass, 2 tests. |

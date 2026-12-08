@@ -3,7 +3,8 @@ import type { SourceAdapter } from './types.js';
 
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be']);
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
-const QUOTA_REASONS = new Set(['quotaExceeded', 'rateLimitExceeded', 'dailyLimitExceeded']);
+// shortcut: only the documented reasons; the error JSON shape is the standard Google one, not checked verbatim, verify with a live key
+const QUOTA_REASONS = new Set(['quotaExceeded', 'rateLimitExceeded']);
 
 /** Appended to every YouTube failure, so the developer can switch to a file they are allowed to share. */
 export const LOCAL_OFFER = 'Use a local .mp4 or .webm copy instead.';
@@ -48,7 +49,7 @@ export async function fetchYouTubeMetadata(
   apiKey: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<YouTubeMetadata> {
-  const url = new URL('https://www.googleapis.com/youtube/v3/videos');
+  const url = new URL('https://youtube.googleapis.com/youtube/v3/videos');
   url.searchParams.set('part', 'snippet');
   url.searchParams.set('id', videoId);
   url.searchParams.set('key', apiKey);

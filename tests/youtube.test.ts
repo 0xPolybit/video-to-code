@@ -36,6 +36,7 @@ describe('fetchYouTubeMetadata', () => {
 
     expect(metadata).toEqual({ title: 'Debounce demo', description: 'Typing pauses.' });
     const requested = fetchMock.mock.calls[0]?.[0];
+    expect(requested?.host).toBe('youtube.googleapis.com');
     expect(requested?.pathname).toBe('/youtube/v3/videos');
     expect(requested?.searchParams.get('part')).toBe('snippet');
     expect(requested?.searchParams.get('id')).toBe(ID);

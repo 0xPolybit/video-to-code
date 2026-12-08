@@ -7,23 +7,14 @@
   },
   "repository": "https://github.com/0xPolybit/video-to-code",
   "license": "MIT",
-  "keywords": [
-    "video",
-    "implementation-plan",
-    "mcp",
-    "gemini"
-  ],
+  "keywords": ["video", "implementation-plan", "mcp", "gemini"],
   "network": {
-    "hosts": [
-      "generativelanguage.googleapis.com"
-    ]
+    "hosts": ["generativelanguage.googleapis.com"]
   },
   "mcpServers": {
     "video-to-code": {
       "command": "node",
-      "args": [
-        "${CLAUDE_PLUGIN_ROOT}/dist/mcp/main.js"
-      ]
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/mcp/main.js"]
     }
   }
 }

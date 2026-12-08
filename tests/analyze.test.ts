@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { analyzeVideo, type VideoAnalyzer } from '../src/engine/analyze.js';
-import { EngineError } from '../src/engine/errors.js';
-import type { ModelAnalysis } from '../src/engine/schema.js';
+import { analyzeVideo, type VideoAnalyzer } from '../src/analysis/analyze.js';
+import { mockAnalyzer } from '../src/analysis/mock.js';
+import { AnalysisResultSchema, type ModelAnalysis } from '../src/analysis/schema.js';
+import { EngineError } from '../src/errors.js';
 
 const VIDEO_URL = 'https://youtu.be/aBcDeFgHiJk';
 
@@ -20,7 +21,7 @@ const modelAnalysis: ModelAnalysis = {
 
 describe('analyzeVideo', () => {
   it('passes the resolved source and trimmed goal to the analyzer and fills in source and coverage', async () => {
-    const analyzer: VideoAnalyzer = { analyze: vi.fn(async () => modelAnalysis) };
+    const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn(async () => modelAnalysis) };
 
     const result = await analyzeVideo(analyzer, { video: VIDEO_URL, goal: '  debounce  ' });
 
@@ -41,7 +42,7 @@ describe('analyzeVideo', () => {
   });
 
   it('keeps the engine limitation first and appends the model limitations', async () => {
-    const analyzer: VideoAnalyzer = { analyze: vi.fn(async () => modelAnalysis) };
+    const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn(async () => modelAnalysis) };
 
     const result = await analyzeVideo(analyzer, { video: VIDEO_URL });
 
@@ -51,11 +52,20 @@ describe('analyzeVideo', () => {
   });
 
   it('rejects an invalid source without calling the analyzer', async () => {
-    const analyzer = { analyze: vi.fn() };
+    const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn() };
 
     const error = await analyzeVideo(analyzer, { video: 'https://vimeo.com/1' }).catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(EngineError);
     expect(analyzer.analyze).not.toHaveBeenCalled();
+  });
+
+  it('marks mock output as not read from media and keeps it schema-valid', async () => {
+    const result = await analyzeVideo(mockAnalyzer, { video: VIDEO_URL });
+
+    expect(result.analyzer).toBe('mock');
+    expect(result.coverage.frames).toBe('not_fetched');
+    expect(result.coverage.speech).toBe('not_fetched');
+    expect(AnalysisResultSchema.safeParse(result).success).toBe(true);
   });
 });

@@ -2,12 +2,19 @@
 
 A Claude Code and Codex plugin that turns videos into codebase-specific implementation plans backed by timestamped evidence.
 
-Give it a public YouTube link or a local MP4 or WebM file, optionally with the idea you want to explore. Gemini analyzes the video and returns concepts with timestamps. Your coding client then inspects the current repository and writes a plan for review. It edits code only when you ask it to implement.
+## The workflow
+
+1. **Pick a video.** Give a public YouTube link, or a local `.mp4` or `.webm` file. Optionally name the idea you want to explore.
+2. **Analyze it.** Gemini watches the video and returns concepts. Each concept cites timestamps, and each piece of evidence is labeled as something the video shows, something a speaker or on-screen text says, or the model's inference.
+3. **Map one concept to your repo.** Your coding client searches the current repository, checks every path and symbol it names, and writes a plan: the behavior, the ordered changes, acceptance criteria, and tests.
+4. **Review the plan.** The workflow stops there. Your repo changes only when you explicitly ask for an implementation.
+
+The `video-to-code` CLI runs steps 1 and 2 on its own. Claude Code and Codex run all four steps through the `analyze_video` tool and the shared skill.
 
 ## Requirements
 
-- Node.js 20 or later, and pnpm.
-- A Gemini API key in `GEMINI_API_KEY` (or `GOOGLE_API_KEY`), exported in the shell that starts your coding client.
+- Node.js 22.12 or later, and pnpm.
+- For real analysis, a Gemini API key in `GEMINI_API_KEY` (or `GOOGLE_API_KEY`). The mock analyzer needs no key.
 
 ## Build
 
@@ -16,20 +23,46 @@ pnpm install
 pnpm build
 ```
 
-The plugin runs `dist/mcp/main.js`, so build before you install. `dist/` is not committed.
+The CLI and the MCP server both run from `dist/`, so build before you use either. `dist/` is not committed.
 
-## Claude Code
+## Try it without an API key
+
+```sh
+node dist/cli/main.js analyze "https://youtu.be/aBcDeFgHiJk" --analyzer mock --goal "debounced search input"
+```
+
+The mock analyzer returns fixed output and says so. It reads no video. Use it to see the result shape, or in CI:
+
+```text
+Analyzer: mock (no media was read; fixed example output)
+Source:   youtube aBcDeFgHiJk
+Goal:     debounced search input
+...
+Limitations
+- Title, description and caption tracks were not fetched.
+- Mock analyzer: no frames, audio or speech were analyzed.
+```
+
+## Analyze a real video
+
+```sh
+export GEMINI_API_KEY=your-key            # POSIX shell
+node dist/cli/main.js analyze "https://www.youtube.com/watch?v=..." --goal "debounced search input"
+node dist/cli/main.js analyze ./demo.webm --json
+```
+
+`--json` prints the full result for other tools. Exit codes: `0` success, `1` analysis error (the error code is printed, for example `missing_api_key`), `2` usage error.
+
+## Use it from Claude Code or Codex
+
+Claude Code:
 
 ```sh
 claude plugin marketplace add /path/to/video-to-code
 claude plugin install video-to-code@video-to-code
 ```
 
-The plugin registers the `video-to-code` MCP server and the `video-to-code` skill.
-
-## Codex
-
-This plugin does not bundle its MCP server for Codex, so register the server once:
+Codex:
 
 ```sh
 codex plugin marketplace add /path/to/video-to-code
@@ -37,34 +70,42 @@ codex plugin add video-to-code@video-to-code
 codex mcp add video-to-code -- node /path/to/video-to-code/dist/mcp/main.js
 ```
 
-## Use
+This plugin does not bundle its MCP server for Codex, so the last command registers it once. Then ask your client, for example: "Use video-to-code on https://youtu.be/... and plan its debounced search idea for this repo."
 
-Ask your coding client, for example: "Use video-to-code on https://youtu.be/... and plan its debounced search idea for this repo." The skill calls `analyze_video`, shows each concept with its evidence and timestamps, then writes the plan.
+## Inputs and limits
 
-- Accepted inputs: public `https://` YouTube links (youtube.com, m.youtube.com, youtu.be, shorts) and absolute paths to local `.mp4` or `.webm` files up to 2 GB.
+- Accepted: public `https://` YouTube links (youtube.com, m.youtube.com, youtu.be, shorts) and absolute paths to local `.mp4` or `.webm` files up to 2 GB.
 - Analyzed: video frames and audio. Titles, descriptions and caption tracks are not fetched, and the result says so.
 - Private or unlisted YouTube videos cannot be analyzed. Use a local copy instead.
-- Any absolute `.mp4` or `.webm` path your coding client passes to `analyze_video` is uploaded to Gemini. Only analyze files you intend to share with Gemini.
-
-## Status and limits
-
-- First release: YouTube and local MP4/WebM only. Instagram, X and long-video analysis are later releases.
-- The Gemini YouTube feature is in preview and works only with public videos.
-- The default model ID, `gemini-4-hydrogen`, comes from the Gemini docs examples and has not been run live. Set `VIDEO_TO_CODE_MODEL` to use another model.
-- Marketplace install from GitHub is not supported yet, because `dist/` is not committed.
+- Any absolute `.mp4` or `.webm` path passed to the tool is uploaded to Gemini.
+- First release: YouTube and local MP4/WebM only. Instagram, X and long-video analysis come later.
+- The Gemini YouTube feature is in preview. The default model ID comes from the Gemini docs examples and has not been run live. Set `VIDEO_TO_CODE_MODEL` to use another model.
+- Marketplace install from GitHub does not work yet, because `dist/` is not committed. Build locally first.
 
 ## Development
 
 ```sh
-pnpm typecheck
-pnpm test
-pnpm build
+pnpm install
+pnpm lint        # Biome: lint and format check
+pnpm typecheck   # TypeScript, no emit
+pnpm test        # Vitest; the Gemini SDK is mocked, so no network
+pnpm build       # emits dist/
 ```
 
-Tests mock the Gemini SDK and make no network calls. The live smoke test calls Gemini and uses your quota, so it runs only when you opt in (POSIX shell):
+CI (`.github/workflows/ci.yml`) runs these on Node 22 and 24, then runs the built CLI with the mock analyzer. It uses no secrets.
+
+The live smoke test calls Gemini and uses your quota, so it runs only on request (POSIX shell):
 
 ```sh
-VIDEO_TO_CODE_LIVE=1 GEMINI_API_KEY=... pnpm test tests/live
+VIDEO_TO_CODE_LIVE=1 GEMINI_API_KEY=your-key pnpm test tests/live
 ```
 
-Layout: `src/engine/` (source checks, Gemini adapter, schemas), `src/mcp/` (the MCP server with one tool), `skills/video-to-code/SKILL.md` (shared by both clients), and the client manifests in `.claude-plugin/`, `.codex-plugin/` and `.agents/plugins/`.
+## Layout
+
+- `src/sources/`: source adapters. One file per source (YouTube, local files), and `index.ts` runs them in order. A new source is one adapter file plus one line in `index.ts`.
+- `src/analysis/`: media analysis. The `VideoAnalyzer` interface, the Gemini analyzer, the mock analyzer, and the result schema.
+- `src/mcp/`: the MCP server, with one read-only tool, `analyze_video`.
+- `src/cli/`: the `video-to-code` command.
+- `src/skill/`: the contract that the shared skill and the server share (tool name, skill path).
+- `skills/video-to-code/SKILL.md`: the shared skill, loaded by both clients.
+- `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`: client packaging.

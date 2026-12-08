@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readText = (file: string): string => readFileSync(path.join(root, file), 'utf8');
+// biome-ignore lint/suspicious/noExplicitAny: the assertions below check the fields each fixture is read for
 const readJson = (file: string): any => JSON.parse(readText(file));
 
 describe('plugin packaging', () => {
@@ -23,12 +24,12 @@ describe('plugin packaging', () => {
     const server = readJson('.claude-plugin/plugin.json').mcpServers['video-to-code'];
 
     expect(server.command).toBe('node');
-    expect(server.args).toEqual(['${CLAUDE_PLUGIN_ROOT}/dist/mcp/main.js']);
+    expect(server.args).toEqual([`\${CLAUDE_PLUGIN_ROOT}/dist/mcp/main.js`]);
     // tsconfig.build.json maps src/ to dist/, so the server source must exist at this path.
     expect(existsSync(path.join(root, 'src/mcp/main.ts'))).toBe(true);
   });
 
-  it('has no root .mcp.json, because Codex loads that file and cannot expand ${CLAUDE_PLUGIN_ROOT}', () => {
+  it('has no root .mcp.json, because Codex loads that file and cannot expand the CLAUDE_PLUGIN_ROOT placeholder', () => {
     expect(existsSync(path.join(root, '.mcp.json'))).toBe(false);
   });
 

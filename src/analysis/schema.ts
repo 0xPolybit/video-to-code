@@ -51,7 +51,11 @@ export const ModelAnalysisSchema = z.object({
 
 export const InputCoverageSchema = z.enum(['sent_to_model', 'not_fetched']);
 
+/** gemini: a model read the video. mock: fixed example output; no media was read. */
+export const AnalyzerNameSchema = z.enum(['gemini', 'mock']);
+
 export const AnalysisResultSchema = z.object({
+  analyzer: AnalyzerNameSchema,
   source: z.object({
     kind: z.enum(['youtube', 'local']),
     id: z.string().describe('The YouTube video ID, or the local file name.'),
@@ -72,3 +76,4 @@ export const AnalysisResultSchema = z.object({
 export type AnalyzeRequest = z.infer<typeof AnalyzeRequestSchema>;
 export type ModelAnalysis = z.infer<typeof ModelAnalysisSchema>;
 export type AnalysisResult = z.infer<typeof AnalysisResultSchema>;
+export type AnalyzerName = z.infer<typeof AnalyzerNameSchema>;

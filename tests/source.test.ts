@@ -2,9 +2,9 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { EngineError } from '../src/engine/errors.js';
-import { parseYouTubeVideoId, resolveVideoSource } from '../src/engine/source.js';
+import { afterAll, describe, expect, it } from 'vitest';
+import { EngineError } from '../src/errors.js';
+import { parseYouTubeVideoId, resolveVideoSource } from '../src/sources/index.js';
 
 const VIDEO_ID = 'aBcDeFgHiJk';
 

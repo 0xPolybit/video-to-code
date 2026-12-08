@@ -4,45 +4,40 @@ Keep this file under 80 lines. Dated entries only. No raw logs.
 
 ## Current goal
 
-Ship the first working slice of video-to-code: one TypeScript analysis engine, one local MCP server
-exposing `analyze_video`, one shared `skills/video-to-code/SKILL.md`, and Claude Code and Codex packaging.
-The default workflow ends at a plan. Implementation needs an explicit request.
+Scaffold the repo: TypeScript modules for source adapters, media analysis, the MCP server and the shared
+skill; a CLI entry point; Vitest; Biome lint; GitHub Actions; and a README with the intended workflow.
+A mock analyzer lets the CLI and CI run without API keys.
 
 ## Decisions
 
-- 2026-12-08: Gemini is called through the Interactions API for both YouTube links and uploaded files.
-  The Gemini video docs show this path. Their video pages do not show `generateContent` with a YouTube URL.
-- 2026-12-08: JSON output is requested in the prompt and validated with Zod at the boundary. The docs show
-  no schema-constrained JSON mode for video, so the SDK's `response_mime_type` is not used.
-- 2026-12-08: MCP SDK v2 (`@modelcontextprotocol/server` 2.x, Zod 4). The v1 `sdk` package gets fixes only.
-- 2026-12-08: The Claude MCP config is inline in `.claude-plugin/plugin.json`. A root `.mcp.json` is also
-  loaded by Codex, which cannot expand `${CLAUDE_PLUGIN_ROOT}`, so there is no root `.mcp.json`.
-- 2026-12-08: Codex MCP registration is manual (`codex mcp add`). Plugin-bundled stdio servers are not
-  documented for Codex.
-- 2026-12-08: FFmpeg is not used. MP4 and WebM go to Gemini unchanged.
-- 2026-12-08: Titles, descriptions and caption tracks are not fetched. Coverage reports `not_fetched`.
-- 2026-12-08: TypeScript 5.9 (7.0 is out but not adopted). pnpm 11 build scripts denied for `protobufjs`.
+- 2026-12-08: Modules are `src/sources` (adapters), `src/analysis` (analyzer interface, Gemini, mock,
+  schema), `src/mcp`, `src/cli` and `src/skill` (tool name and skill path). `src/engine` is removed.
+- 2026-12-08: The result names its analyzer. Coverage reads `sent_to_model` only for Gemini. The mock
+  reports `not_fetched`, because it sends nothing.
+- 2026-12-08: Biome 2.6 handles lint and format. Markdown is excluded: Biome reformatted SKILL.md and
+  moved its frontmatter.
+- 2026-12-08: `.gitattributes` pins `eol=lf`. A Windows checkout with `core.autocrlf` produced CRLF files,
+  which broke the frontmatter test and would fail Biome's format check.
+- 2026-12-08: Node 22.12 or later. Vitest 5 does not support Node 20. CI runs Node 22 and 24.
+- 2026-12-08: The CLI defaults to `--analyzer gemini`, so a missing key fails loudly. It does not fall
+  back to the mock.
+- 2026-12-08: CLI exit codes: 0 success, 1 analysis error, 2 usage error.
 
 ## Verified progress
 
-- 2026-12-08: `pnpm typecheck`, `pnpm test` (41 pass; 1 live test skipped), `pnpm build` all pass.
-- 2026-12-08: Built server over stdio: lists `analyze_video`; returns `invalid_source`, `file_not_found`
-  and `missing_api_key` as tool errors. No network.
-- 2026-12-08: `claude plugin validate .` passes. Warnings: CLAUDE.md at the plugin root; no icon (directory only).
-- 2026-12-08: Claude Code in an isolated `CLAUDE_CONFIG_DIR`: marketplace add and install succeed.
-  `claude mcp list` shows `plugin:video-to-code:video-to-code` as Connected.
-- 2026-12-08: Codex in an isolated `CODEX_HOME`: marketplace add and install succeed, and the skill is in the
-  installed plugin. After `.mcp.json` was removed, the plugin registers no MCP server.
-  `codex mcp add` works with the built entry point.
+- 2026-12-08: `pnpm lint`, `pnpm typecheck`, `pnpm test` (55 pass; 1 live test skipped) and `pnpm build`
+  pass locally.
+- 2026-12-08: Built CLI: `--analyzer mock` exits 0 offline. Gemini without a key exits 1 with
+  `missing_api_key`. Bad usage exits 2.
+- 2026-12-08: `.github/workflows/ci.yml` runs lint, typecheck, tests, build and the mock CLI smoke on
+  Node 22 and 24. Run 47933317436 passed on 4663f5d: both Node jobs and GitGuardian succeeded.
 
 ## Blockers
 
-- No `GEMINI_API_KEY` in this environment. The Gemini calls are mocked. The model ID
-  `gemini-4-hydrogen` (from the docs examples) and prompt-based JSON are unverified live.
-- Directory listing needs an icon and a longer README. The README is now longer; the icon is still missing.
-- No linter is configured. CLAUDE.md asks for lint only once a lint script exists.
+- Live Gemini calls: no `GEMINI_API_KEY` in this environment. The model ID `gemini-4-hydrogen` (from the
+  docs examples) and prompt-based JSON are unverified against the live API.
+- Plugin directory listing: no icon yet. CLAUDE.md at the plugin root triggers a validator warning.
 
 ## Next step
 
-With a real key, run `VIDEO_TO_CODE_LIVE=1 GEMINI_API_KEY=... pnpm test tests/live`. Then test one local
-`.mp4` end to end, and confirm the model ID and the JSON output.
+Run the live smoke test with a real key and confirm the model ID and the JSON output.

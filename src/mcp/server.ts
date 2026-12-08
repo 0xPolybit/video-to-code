@@ -1,13 +1,14 @@
 import { McpServer } from '@modelcontextprotocol/server';
-import { analyzeVideo, type VideoAnalyzer } from '../engine/analyze.js';
-import { EngineError } from '../engine/errors.js';
-import { AnalysisResultSchema, AnalyzeRequestSchema } from '../engine/schema.js';
+import { analyzeVideo, type VideoAnalyzer } from '../analysis/analyze.js';
+import { AnalysisResultSchema, AnalyzeRequestSchema } from '../analysis/schema.js';
+import { EngineError } from '../errors.js';
+import { ANALYZE_TOOL } from '../skill/contract.js';
 
 /** Builds the MCP server that exposes one read-only tool, analyze_video. */
 export function createVideoToCodeServer(analyzer: VideoAnalyzer): McpServer {
   const server = new McpServer({ name: 'video-to-code', version: '0.1.0' });
   server.registerTool(
-    'analyze_video',
+    ANALYZE_TOOL,
     {
       title: 'Analyze video',
       description:

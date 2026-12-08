@@ -1,8 +1,97 @@
 import * as z from 'zod/v4';
 
-// MM:SS or H:MM:SS, optionally as a range such as 01:05-01:20.
-const clock = String.raw`\d{1,2}:\d{2}(?::\d{2})?`;
-const timestampRange = new RegExp(`^${clock}(?:-${clock})?$`);
+/** Seconds from the start of the video. Numbers, so ranges can be checked and compared. */
+const Seconds = z.number().nonnegative();
+
+export const TimeRangeSchema = z
+  .object({ startSeconds: Seconds, endSeconds: Seconds })
+  .refine((range) => range.endSeconds >= range.startSeconds, { message: 'endSeconds is before startSeconds' });
+
+const IdSchema = z.string().min(1).max(20);
+const NoteSchema = z.string().min(1).max(500);
+
+const SOURCE_TYPES = ['frames', 'on_screen_text', 'speech', 'captions', 'title', 'description', 'inference'] as const;
+type SourceType = (typeof SOURCE_TYPES)[number];
+
+// Each source type fixes the label, so a claim cannot be labeled as more certain than its source.
+const LABEL_FOR_SOURCE: Record<SourceType, 'visually_observed' | 'stated' | 'inferred'> = {
+  frames: 'visually_observed',
+  on_screen_text: 'stated',
+  speech: 'stated',
+  captions: 'stated',
+  title: 'stated',
+  description: 'stated',
+  inference: 'inferred',
+};
+const UNTIMED_SOURCES: string[] = ['title', 'description'];
+
+export const EvidenceSchema = z
+  .object({
+    sourceType: z.enum(SOURCE_TYPES).describe('Where the claim comes from.'),
+    label: z
+      .enum(['visually_observed', 'stated', 'inferred'])
+      .describe(
+        'visually_observed: seen in the frames. stated: said or written (speech, captions, on-screen text, title, description). inferred: the model concluded it.',
+      ),
+    timeRange: TimeRangeSchema.nullable().describe(
+      'Required for frames, on_screen_text, speech and captions. Null for title and description. Optional for inference.',
+    ),
+    refs: z.array(IdSchema).max(10).describe('IDs of transcript segments or media references that support this item.'),
+    note: NoteSchema,
+  })
+  .refine((evidence) => LABEL_FOR_SOURCE[evidence.sourceType] === evidence.label, {
+    message: 'label does not match sourceType',
+  })
+  .refine(
+    (evidence) =>
+      evidence.sourceType === 'inference' ||
+      (evidence.timeRange === null) === UNTIMED_SOURCES.includes(evidence.sourceType),
+    { message: 'timeRange does not fit this sourceType' },
+  );
+
+export const ConceptSchema = z.object({
+  name: z.string().min(1).max(120),
+  summary: z.string().min(1).max(600),
+  confidence: z.enum(['high', 'medium', 'low']),
+  evidence: z.array(EvidenceSchema).min(1).max(10),
+});
+
+export const TranscriptSegmentSchema = z.object({
+  id: IdSchema,
+  source: z.enum(['speech', 'captions']),
+  timeRange: TimeRangeSchema,
+  text: z.string().min(1).max(1000),
+});
+
+export const MediaReferenceSchema = z.discriminatedUnion('kind', [
+  z.object({ id: IdSchema, kind: z.literal('frame'), atSeconds: Seconds, note: NoteSchema }),
+  z.object({ id: IdSchema, kind: z.literal('clip'), timeRange: TimeRangeSchema, note: NoteSchema }),
+]);
+
+export const OpenQuestionSchema = z.object({
+  question: z.string().min(1).max(300),
+  timeRange: TimeRangeSchema.nullable(),
+});
+
+export const SourceSchema = z.object({
+  kind: z.enum(['youtube', 'local']),
+  id: z.string().min(1).describe('The YouTube video ID, or the local file name.'),
+  url: z.string().nullable().describe('Canonical watch URL for YouTube. Null for local files.'),
+  mimeType: z.enum(['video/mp4', 'video/webm']).nullable(),
+  durationSeconds: z.number().positive().nullable().describe('Null until a duration is measured.'),
+});
+
+const InputStatusSchema = z.enum(['sent_to_model', 'not_fetched']);
+
+export const InputsSchema = z.object({
+  frames: InputStatusSchema,
+  speech: InputStatusSchema,
+  captions: InputStatusSchema,
+  title: InputStatusSchema,
+  description: InputStatusSchema,
+});
+
+export const AnalyzerNameSchema = z.enum(['gemini', 'mock']);
 
 export const AnalyzeRequestSchema = z.object({
   video: z
@@ -19,61 +108,47 @@ export const AnalyzeRequestSchema = z.object({
     .describe('Optional idea to explore, such as "debounced search input". Focuses the concepts.'),
 });
 
-export const EvidenceSchema = z
-  .object({
-    basis: z
-      .enum(['shows', 'says', 'inferred'])
-      .describe('shows: visible in the video. says: spoken or on-screen text. inferred: the model concluded it.'),
-    timestamp: z
-      .string()
-      .regex(timestampRange)
-      .nullable()
-      .describe('Time range such as 01:05-01:20. Null only when basis is inferred.'),
-    note: z.string().min(1).max(500),
-  })
-  .refine((evidence) => evidence.basis === 'inferred' || evidence.timestamp !== null, {
-    message: 'shows and says evidence needs a timestamp',
-  });
+type IdBearing = {
+  transcript: { id: string }[];
+  references: { id: string }[];
+  concepts: { evidence: { refs: string[] }[] }[];
+};
 
-export const ConceptSchema = z.object({
-  name: z.string().min(1).max(120),
-  summary: z.string().min(1).max(600),
-  confidence: z.enum(['high', 'medium', 'low']),
-  evidence: z.array(EvidenceSchema).min(1).max(10),
-});
+/** IDs must be unique, and every evidence ref must name a transcript segment or a media reference. */
+function refsResolve(body: IdBearing): boolean {
+  const ids = [...body.transcript, ...body.references].map((item) => item.id);
+  const known = new Set(ids);
+  return (
+    known.size === ids.length &&
+    body.concepts.every((concept) => concept.evidence.every((item) => item.refs.every((ref) => known.has(ref))))
+  );
+}
 
-/** What the media model returns. The engine adds the source, goal and coverage itself. */
-export const ModelAnalysisSchema = z.object({
+const REFS_MESSAGE = 'IDs must be unique, and evidence refs must name a transcript segment or media reference';
+
+const analysisBody = {
   summary: z.string().min(1).max(1000),
+  transcript: z.array(TranscriptSegmentSchema).max(200),
+  references: z.array(MediaReferenceSchema).max(100),
   concepts: z.array(ConceptSchema).min(1).max(10),
+  openQuestions: z.array(OpenQuestionSchema).max(10),
   limitations: z.array(z.string().min(1).max(300)).max(10),
-});
+};
 
-export const InputCoverageSchema = z.enum(['sent_to_model', 'not_fetched']);
+/** What the media model returns. The engine adds the analyzer, source, inputs and goal. */
+export const ModelAnalysisSchema = z.object(analysisBody).refine(refsResolve, { message: REFS_MESSAGE });
 
-/** gemini: a model read the video. mock: fixed example output; no media was read. */
-export const AnalyzerNameSchema = z.enum(['gemini', 'mock']);
-
-export const AnalysisResultSchema = z.object({
-  analyzer: AnalyzerNameSchema,
-  source: z.object({
-    kind: z.enum(['youtube', 'local']),
-    id: z.string().describe('The YouTube video ID, or the local file name.'),
-  }),
-  goal: z.string().nullable(),
-  coverage: z.object({
-    frames: InputCoverageSchema,
-    speech: InputCoverageSchema,
-    title: InputCoverageSchema,
-    description: InputCoverageSchema,
-    captions: InputCoverageSchema,
-  }),
-  summary: z.string(),
-  concepts: z.array(ConceptSchema),
-  limitations: z.array(z.string()),
-});
+export const AnalysisResultSchema = z
+  .object({
+    analyzer: AnalyzerNameSchema,
+    source: SourceSchema,
+    goal: z.string().nullable(),
+    inputs: InputsSchema,
+    ...analysisBody,
+  })
+  .refine(refsResolve, { message: REFS_MESSAGE });
 
 export type AnalyzeRequest = z.infer<typeof AnalyzeRequestSchema>;
+export type AnalyzerName = z.infer<typeof AnalyzerNameSchema>;
 export type ModelAnalysis = z.infer<typeof ModelAnalysisSchema>;
 export type AnalysisResult = z.infer<typeof AnalysisResultSchema>;
-export type AnalyzerName = z.infer<typeof AnalyzerNameSchema>;

@@ -4,40 +4,46 @@ Keep this file under 80 lines. Dated entries only. No raw logs.
 
 ## Current goal
 
-Scaffold the repo: TypeScript modules for source adapters, media analysis, the MCP server and the shared
-skill; a CLI entry point; Vitest; Biome lint; GitHub Actions; and a README with the intended workflow.
-A mock analyzer lets the CLI and CI run without API keys.
+Define the evidence format for analysis results. Zod schemas cover source metadata, inputs, transcript
+segments, frame and clip references, concepts, evidence and open questions. Every evidence item has a
+source type, a label, and a timeRange in seconds where the source is timed. Fixtures cover a silent UI
+demo and a tutorial whose narration describes behavior no frame shows.
 
 ## Decisions
 
-- 2026-12-08: Modules are `src/sources` (adapters), `src/analysis` (analyzer interface, Gemini, mock,
-  schema), `src/mcp`, `src/cli` and `src/skill` (tool name and skill path). `src/engine` is removed.
-- 2026-12-08: The result names its analyzer. Coverage reads `sent_to_model` only for Gemini. The mock
-  reports `not_fetched`, because it sends nothing.
-- 2026-12-08: Biome 2.6 handles lint and format. Markdown is excluded: Biome reformatted SKILL.md and
-  moved its frontmatter.
-- 2026-12-08: `.gitattributes` pins `eol=lf`. A Windows checkout with `core.autocrlf` produced CRLF files,
-  which broke the frontmatter test and would fail Biome's format check.
-- 2026-12-08: Node 22.12 or later. Vitest 5 does not support Node 20. CI runs Node 22 and 24.
-- 2026-12-08: The CLI defaults to `--analyzer gemini`, so a missing key fails loudly. It does not fall
-  back to the mock.
-- 2026-12-08: CLI exit codes: 0 success, 1 analysis error, 2 usage error.
+- 2026-12-08: Evidence has `sourceType` (frames, on_screen_text, speech, captions, title, description,
+  inference) and `label` (visually_observed, stated, inferred). Each source type fixes its label, and
+  the schema rejects a mismatch.
+- 2026-12-08: Times are numbers of seconds. The model returns seconds too, so the engine does no MM:SS
+  parsing.
+- 2026-12-08: `coverage` is renamed `inputs`. Frames and speech are `sent_to_model`. Captions, title and
+  description are `not_fetched`.
+- 2026-12-08: Transcript segments and frame or clip references have IDs. Evidence `refs` must name existing
+  IDs, and IDs must be unique.
+- 2026-12-08: The model's output is the analysis body: summary, transcript, references, concepts,
+  openQuestions, limitations. The engine adds analyzer, source, inputs and goal.
+- 2026-12-08: Duration bounds are not enforced. `durationSeconds` is null until something measures it.
+- 2026-12-08: The branch starts from main, which now includes the merged scaffold (PR #2).
 
 ## Verified progress
 
-- 2026-12-08: `pnpm lint`, `pnpm typecheck`, `pnpm test` (55 pass; 1 live test skipped) and `pnpm build`
-  pass locally.
-- 2026-12-08: Built CLI: `--analyzer mock` exits 0 offline. Gemini without a key exits 1 with
-  `missing_api_key`. Bad usage exits 2.
-- 2026-12-08: `.github/workflows/ci.yml` runs lint, typecheck, tests, build and the mock CLI smoke on
-  Node 22 and 24. Run 47933317436 passed on 4663f5d: both Node jobs and GitGuardian succeeded.
+- 2026-12-08: Before the change, main passed lint, typecheck and 55 tests.
+- 2026-12-08: After the change, lint, typecheck and build pass. 68 tests pass, with the live test skipped.
+- 2026-12-08: New tests: fixtures validate, the silent demo has no transcript, the tutorial's narration
+  claims are `stated`, and seven invalid cases are rejected (label mismatch, missing or extra timeRange,
+  reversed range, negative time, dangling ref, duplicate ID). The CLI formats labels, seconds and open
+  questions.
+- 2026-12-08: The mock CLI smoke run exits 0 and prints the new label format. `claude plugin validate .`
+  passes, with the two known warnings.
 
 ## Blockers
 
-- Live Gemini calls: no `GEMINI_API_KEY` in this environment. The model ID `gemini-4-hydrogen` (from the
-  docs examples) and prompt-based JSON are unverified against the live API.
+- Live Gemini calls: no `GEMINI_API_KEY` in this environment. The model ID `gemini-4-hydrogen`, the
+  seconds-based timestamps and the prompt-only JSON are unverified against the live API.
 - Plugin directory listing: no icon yet. CLAUDE.md at the plugin root triggers a validator warning.
 
 ## Next step
 
-Run the live smoke test with a real key and confirm the model ID and the JSON output.
+Run the live smoke test with a real key. Check that the model returns numeric timestamps, and that its
+transcript and reference IDs resolve. Then decide whether to enforce duration bounds once a duration is
+measured.

@@ -1,0 +1,112 @@
+{
+  "analyzer": "gemini",
+  "source": {
+    "kind": "youtube",
+    "id": "fixtureTut1",
+    "url": "https://www.youtube.com/watch?v=fixtureTut1",
+    "mimeType": null,
+    "durationSeconds": 120
+  },
+  "goal": "export button",
+  "inputs": {
+    "frames": "sent_to_model",
+    "speech": "sent_to_model",
+    "captions": "not_fetched",
+    "title": "not_fetched",
+    "description": "not_fetched"
+  },
+  "summary": "A tutorial that adds an Export button. The narration describes a background download and a confirmation toast, and no frame shows either.",
+  "transcript": [
+    {
+      "id": "t1",
+      "source": "speech",
+      "timeRange": { "startSeconds": 0, "endSeconds": 6 },
+      "text": "Today we add an Export button to the toolbar."
+    },
+    {
+      "id": "t2",
+      "source": "speech",
+      "timeRange": { "startSeconds": 6, "endSeconds": 14 },
+      "text": "Click Export, and the file downloads in the background."
+    },
+    {
+      "id": "t3",
+      "source": "speech",
+      "timeRange": { "startSeconds": 40, "endSeconds": 48 },
+      "text": "When the file is ready, a toast confirms the save."
+    }
+  ],
+  "references": [
+    { "id": "f1", "kind": "frame", "atSeconds": 3, "note": "Export button visible in the toolbar." },
+    {
+      "id": "c1",
+      "kind": "clip",
+      "timeRange": { "startSeconds": 8, "endSeconds": 12 },
+      "note": "Clicking Export opens a format menu. No download starts."
+    }
+  ],
+  "concepts": [
+    {
+      "name": "Export opens a format menu",
+      "summary": "Clicking the Export button opens a menu of formats.",
+      "confidence": "high",
+      "evidence": [
+        {
+          "sourceType": "frames",
+          "label": "visually_observed",
+          "timeRange": { "startSeconds": 3, "endSeconds": 3 },
+          "refs": ["f1"],
+          "note": "The Export button sits in the toolbar."
+        },
+        {
+          "sourceType": "frames",
+          "label": "visually_observed",
+          "timeRange": { "startSeconds": 8, "endSeconds": 12 },
+          "refs": ["c1"],
+          "note": "The format menu opens after the click."
+        }
+      ]
+    },
+    {
+      "name": "Export downloads the file in the background",
+      "summary": "The narration says Export starts a download. No frame shows one.",
+      "confidence": "low",
+      "evidence": [
+        {
+          "sourceType": "speech",
+          "label": "stated",
+          "timeRange": { "startSeconds": 6, "endSeconds": 14 },
+          "refs": ["t2"],
+          "note": "The narrator says the file downloads in the background."
+        }
+      ]
+    },
+    {
+      "name": "A toast confirms the save",
+      "summary": "The narration says a toast appears when the file is ready. No frame shows one.",
+      "confidence": "low",
+      "evidence": [
+        {
+          "sourceType": "speech",
+          "label": "stated",
+          "timeRange": { "startSeconds": 40, "endSeconds": 48 },
+          "refs": ["t3"],
+          "note": "The narrator describes a confirmation toast."
+        }
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "question": "Does a download start after a format is picked? The narration says so, but no frame shows it.",
+      "timeRange": { "startSeconds": 8, "endSeconds": 14 }
+    },
+    {
+      "question": "Does a toast appear when the save finishes? The narration describes one, but no frame shows it.",
+      "timeRange": { "startSeconds": 40, "endSeconds": 48 }
+    }
+  ],
+  "limitations": [
+    "Captions and the description were not fetched, so the narration is the only source for the download and toast claims."
+  ]
+}

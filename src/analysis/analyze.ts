@@ -9,26 +9,21 @@ export interface VideoAnalyzer {
 
 const ENGINE_LIMITATION = 'Title, description and caption tracks were not fetched.';
 
-/** Validates the input, runs the analyzer, and returns the result with source and coverage filled in. */
+/** Validates the input, runs the analyzer, and returns the result with source and inputs filled in. */
 export async function analyzeVideo(analyzer: VideoAnalyzer, request: AnalyzeRequest): Promise<AnalysisResult> {
   const source = await resolveVideoSource(request.video);
   const goal = request.goal?.trim() || null;
   const analysis = await analyzer.analyze({ source, goal });
-  const mediaCoverage = analyzer.name === 'gemini' ? 'sent_to_model' : 'not_fetched';
+  const media = analyzer.name === 'gemini' ? 'sent_to_model' : 'not_fetched';
   return {
     analyzer: analyzer.name,
     source:
-      source.kind === 'youtube' ? { kind: 'youtube', id: source.videoId } : { kind: 'local', id: source.fileName },
+      source.kind === 'youtube'
+        ? { kind: 'youtube', id: source.videoId, url: source.url, mimeType: null, durationSeconds: null }
+        : { kind: 'local', id: source.fileName, url: null, mimeType: source.mimeType, durationSeconds: null },
     goal,
-    coverage: {
-      frames: mediaCoverage,
-      speech: mediaCoverage,
-      title: 'not_fetched',
-      description: 'not_fetched',
-      captions: 'not_fetched',
-    },
-    summary: analysis.summary,
-    concepts: analysis.concepts,
+    inputs: { frames: media, speech: media, captions: 'not_fetched', title: 'not_fetched', description: 'not_fetched' },
+    ...analysis,
     limitations: [ENGINE_LIMITATION, ...analysis.limitations],
   };
 }

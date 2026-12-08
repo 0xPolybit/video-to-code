@@ -6,14 +6,25 @@ import { createVideoToCodeServer } from '../src/mcp/server.js';
 
 const modelAnalysis: ModelAnalysis = {
   summary: 'A search box that waits for typing to pause before querying.',
+  transcript: [],
+  references: [{ id: 'c1', kind: 'clip', timeRange: { startSeconds: 12, endSeconds: 30 }, note: 'Results update.' }],
   concepts: [
     {
       name: 'Debounced search',
       summary: 'Delays the query until typing pauses.',
       confidence: 'high',
-      evidence: [{ basis: 'shows', timestamp: '00:12-00:30', note: 'Results update only after a pause.' }],
+      evidence: [
+        {
+          sourceType: 'frames',
+          label: 'visually_observed',
+          timeRange: { startSeconds: 12, endSeconds: 30 },
+          refs: ['c1'],
+          note: 'Results update only after a pause.',
+        },
+      ],
     },
   ],
+  openQuestions: [],
   limitations: [],
 };
 

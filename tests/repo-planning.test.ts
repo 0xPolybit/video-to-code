@@ -24,6 +24,21 @@ describe('repo planning fixture', () => {
     expect(checkPlan(plan, REPO, brief)).toEqual([]);
   });
 
+  it('accepts a span that two pieces of evidence cover together, and rejects it when one covers it alone', () => {
+    // The fixture has evidence for 12–30 s. Adding 30–34 s makes 12–34 s covered only jointly.
+    const cited = plan.replace('## Acceptance criteria\n', '## Acceptance criteria\n- Typing spans [0:12–0:34].\n');
+    const extended = {
+      ...brief,
+      references: [
+        ...brief.references,
+        { id: 'c9', kind: 'clip' as const, timeRange: { startSeconds: 30, endSeconds: 34 }, note: 'Continues.' },
+      ],
+    };
+
+    expect(checkPlan(cited, REPO, extended)).toEqual([]);
+    expect(checkPlan(cited, REPO, brief)).toEqual(["[0:12–0:34] is not in the brief's evidence."]);
+  });
+
   it('the example plan reuses the existing debounce helper and creates no new file', () => {
     expect(section(plan, 'Reuse')).toContain('`src/lib/debounce.js:debounce`');
     expect(plan).not.toContain('(new)');

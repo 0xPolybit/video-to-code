@@ -68,22 +68,25 @@ Every result has the same shape, defined in `src/analysis/schema.ts`:
 
 ## Use it from Claude Code or Codex
 
-Claude Code:
+Both clients load the same skill and MCP server from a local build. Build first (`pnpm install --frozen-lockfile && pnpm build`), then:
+
+Claude Code (verified end to end):
 
 ```sh
 claude plugin marketplace add /path/to/video-to-code
 claude plugin install video-to-code@video-to-code
 ```
 
-Codex:
+Codex CLI (plugin install verified; runtime demos not yet, see [docs/COVERAGE.md](docs/COVERAGE.md)):
 
 ```sh
 codex plugin marketplace add /path/to/video-to-code
 codex plugin add video-to-code@video-to-code
-codex mcp add video-to-code -- node /path/to/video-to-code/dist/mcp/main.js
 ```
 
-This plugin does not bundle its MCP server for Codex, so the last command registers it once. Then ask your client, for example: "Use video-to-code on https://youtu.be/... and plan its debounced search idea for this repo."
+Full steps, the demos and troubleshooting are in [docs/SETUP.md](docs/SETUP.md). Then ask your client, for example: "Use the video-to-code skill on https://www.youtube.com/watch?v=0hmQLOo5Z_0 and plan its debounced search idea for this repo."
+
+Release notes are in [docs/RELEASE-NOTES-v0.1.0.md](docs/RELEASE-NOTES-v0.1.0.md). Sample plans are in [docs/examples/](docs/examples/).
 
 ## MCP tools
 
@@ -129,4 +132,5 @@ VIDEO_TO_CODE_LIVE=1 GEMINI_API_KEY=your-key pnpm test tests/live
 - `src/cli/`: the `video-to-code` command.
 - `src/skill/`: the contract that the shared skill and the server share (tool name, skill path).
 - `skills/video-to-code/SKILL.md`: the shared skill, loaded by both clients.
-- `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`: client packaging.
+- `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `mcp.json`: client packaging. `mcp.json` is the Codex MCP server entry.
+- `docs/`: setup, coverage, release notes and sample plans.

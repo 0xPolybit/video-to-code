@@ -41,10 +41,17 @@ export function checkPlan(markdown: string, repo: string, result: AnalysisResult
       ref.kind === 'clip' ? ref.timeRange : { startSeconds: ref.atSeconds, endSeconds: ref.atSeconds },
     ),
   ];
+  // Touching or overlapping evidence counts together, so a span that two items cover is grounded.
+  const covered: [number, number][] = [];
+  for (const { startSeconds, endSeconds } of [...ranges].sort((a, b) => a.startSeconds - b.startSeconds)) {
+    const last = covered.at(-1);
+    if (last && startSeconds <= last[1]) last[1] = Math.max(last[1], endSeconds);
+    else covered.push([startSeconds, endSeconds]);
+  }
   for (const [stamp, minutes, seconds, endMinutes, endSeconds] of markdown.matchAll(STAMP)) {
     const start = Number(minutes) * 60 + Number(seconds);
     const end = endMinutes ? Number(endMinutes) * 60 + Number(endSeconds) : start;
-    if (!ranges.some((range) => range.startSeconds <= start && end <= range.endSeconds)) {
+    if (!covered.some(([from, to]) => from <= start && end <= to)) {
       problems.push(`${stamp} is not in the brief's evidence.`);
     }
   }

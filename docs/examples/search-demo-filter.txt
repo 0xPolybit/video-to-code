@@ -1,0 +1,10 @@
+drawbox=x=80:y=60:w=480:h=50:color=gray:t=3,
+drawtext=fontfile='C\:/Windows/Fonts/arial.ttf':text='Catalog search':x=80:y=20:fontsize=22:fontcolor=black,
+drawtext=fontfile='C\:/Windows/Fonts/arial.ttf':text='s':enable='between(t\,0.8\,1.2)':x=95:y=72:fontsize=26:fontcolor=black,
+drawtext=fontfile='C\:/Windows/Fonts/arial.ttf':text='sh':enable='between(t\,1.2\,1.6)':x=95:y=72:fontsize=26:fontcolor=black,
+drawtext=fontfile='C\:/Windows/Fonts/arial.ttf':text='sho':enable='between(t\,1.6\,2.0)':x=95:y=72:fontsize=26:fontcolor=black,
+drawtext=fontfile='C\:/Windows/Fonts/arial.ttf':text='shoe':enable='between(t\,2.0\,12)':x=95:y=72:fontsize=26:fontcolor=black,
+drawtext=fontfile='C\:/Windows/Fonts/arial.ttf':text='Searching...':enable='between(t\,4.2\,4.8)':x=400:y=74:fontsize=20:fontcolor=gray,
+drawtext=fontfile='C\:/Windows/Fonts/arial.ttf':text='Old results\: Boots and sandals':enable='between(t\,0\,4.8)':x=80:y=150:fontsize=22:fontcolor=black,
+drawtext=fontfile='C\:/Windows/Fonts/arial.ttf':text='New results\: Shoe 101 running':enable='between(t\,4.8\,12)':x=80:y=150:fontsize=22:fontcolor=black,
+drawtext=fontfile='C\:/Windows/Fonts/arial.ttf':text='New results\: Shoe 202 trail':enable='between(t\,4.8\,12)':x=80:y=190:fontsize=22:fontcolor=black

@@ -45,7 +45,7 @@ async function connectClient(analyzer: VideoAnalyzer) {
 
 describe('video-to-code MCP server', () => {
   it('exposes one read-only analyze_video tool with a required video input', async () => {
-    const { client, close } = await connectClient({ name: 'gemini', analyze: vi.fn() });
+    const { client, close } = await connectClient({ name: 'gemini', fetchesYouTubeMetadata: false, analyze: vi.fn() });
     try {
       const { tools } = await client.listTools();
 
@@ -58,7 +58,11 @@ describe('video-to-code MCP server', () => {
   });
 
   it('returns the analysis as structured content and as JSON text', async () => {
-    const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn(async () => modelAnalysis) };
+    const analyzer: VideoAnalyzer = {
+      name: 'gemini',
+      fetchesYouTubeMetadata: false,
+      analyze: vi.fn(async () => modelAnalysis),
+    };
     const { client, close } = await connectClient(analyzer);
     try {
       const result = await client.callTool({
@@ -81,7 +85,7 @@ describe('video-to-code MCP server', () => {
   });
 
   it('reports engine failures as tool errors with the stable error code', async () => {
-    const analyzer: VideoAnalyzer = { name: 'gemini', analyze: vi.fn() };
+    const analyzer: VideoAnalyzer = { name: 'gemini', fetchesYouTubeMetadata: false, analyze: vi.fn() };
     const { client, close } = await connectClient(analyzer);
     try {
       const result = await client.callTool({

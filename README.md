@@ -132,7 +132,7 @@ codex plugin add video-to-code@video-to-code
 codex plugin list
 ```
 
-Codex may not pass `GEMINI_API_KEY` to plugin servers in 0.1.0. See [docs/SETUP.md](docs/SETUP.md) for details.
+In 0.1.0 the plugin's MCP server does not start in Codex, so `analyze_video` is unavailable there. See [Known limitations](#known-limitations).
 
 ## Usage
 
@@ -292,7 +292,8 @@ docs/              Setup, coverage, release notes and sample plans
 
 Limitations for v0.1.0:
 
-- **Codex runtime is not verified.** Install and skill discovery passed with Codex CLI 0.170.0. The MCP server from `mcp.json` has not been started from a Codex session, and the Gemini key may not reach it.
+- **Codex: the MCP server does not start in 0.1.0.** Codex loads `mcp.json` only when the plugin has a root `plugin.json`, and it drops pnpm's symlinked `node_modules` when it copies the plugin. A fix is in progress and is not in a release yet. Install and skill discovery passed with Codex CLI 0.170.0.
+- **Codex does not pass `GEMINI_API_KEY` to the plugin's server.** Verified with Codex CLI 0.170.0, so analysis through the plugin fails with `missing_api_key`.
 - **Install from GitHub needs a local build.** `dist/` is not committed.
 - **Caption tracks are not fetched.**
 - **No directory icon.** The Claude Code validator warns about it. This matters only for Anthropic's plugin directory.

@@ -37,6 +37,7 @@ describe('video-to-code CLI', () => {
     expect(out.stdout()).toContain('Goal:     debounce');
     expect(out.stdout()).toContain('Example concept');
     expect(out.stdout()).toContain('- inferred (inference)');
+    expect(out.stdout()).toContain('Inputs:   frames not_fetched, speech not_fetched');
   });
 
   it('prints the result as JSON, with inputs that match the analyzer', async () => {

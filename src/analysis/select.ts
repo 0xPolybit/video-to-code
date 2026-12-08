@@ -6,6 +6,13 @@ import { mockAnalyzer } from './mock.js';
 
 export type AnalyzerKind = 'gemini' | 'mock';
 
+/** The Interactions API takes text and video parts on v1beta only. Retries cover 408, 429 and 5xx, with a 10-minute ceiling per request. */
+export const GEMINI_HTTP_OPTIONS = {
+  apiVersion: 'v1beta',
+  timeout: 600_000,
+  retryOptions: { attempts: 3, initialDelay: 1, maxDelay: 8 },
+};
+
 /** Gemini needs an API key. A missing key is reported when analysis runs, not at startup. */
 export function createAnalyzer(kind: AnalyzerKind, env: NodeJS.ProcessEnv): VideoAnalyzer {
   if (kind === 'mock') return mockAnalyzer;
@@ -19,11 +26,7 @@ export function createAnalyzer(kind: AnalyzerKind, env: NodeJS.ProcessEnv): Vide
       },
     };
   }
-  const client = new GoogleGenAI({
-    apiKey,
-    // Bounded: 3 attempts for 408, 429 and 5xx responses, and a 10-minute ceiling per request.
-    httpOptions: { timeout: 600_000, retryOptions: { attempts: 3, initialDelay: 1, maxDelay: 8 } },
-  });
+  const client = new GoogleGenAI({ apiKey, httpOptions: GEMINI_HTTP_OPTIONS });
   return createGeminiVideoAnalyzer({
     client,
     model: env.VIDEO_TO_CODE_MODEL || DEFAULT_GEMINI_MODEL,

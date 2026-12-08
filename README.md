@@ -1,8 +1,20 @@
+<table align="center">
+  <tr>
+    <td valign="middle">
+      <img src="assets/banner.png" alt="Video to Code banner" width="440">
+    </td>
+    <td valign="middle">
+      <h3>About this project</h3>
+      <p>Video to Code is a plugin for Claude Code and Codex. Give it a public YouTube link or a local MP4 or WebM file. It finds the concepts in the video, cites the seconds where each one appears, and labels each claim as seen on screen, stated, or inferred.</p>
+      <p>Pick a concept, and your coding client maps it onto your repository: the files to change, the helpers to reuse, and the tests to write. The plan stops there for review. Nothing in your repo changes unless you ask.</p>
+      <p><a href="#installation">Install</a> · <a href="#usage">Usage</a> · <a href="#evidence-format">Evidence format</a> · <a href="#known-limitations">Limitations</a></p>
+    </td>
+  </tr>
+</table>
+
 <div align="center">
 
-<img src="assets/banner.png" alt="Video to Code banner" width="100%">
-
-<img src="assets/icon.png" alt="Video to Code icon" width="96">
+<img src="assets/logo.png" alt="Video to Code logo" width="96">
 
 <h1>Video to Code</h1>
 

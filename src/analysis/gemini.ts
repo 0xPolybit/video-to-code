@@ -1,4 +1,4 @@
-import { ApiError, type GoogleGenAI } from '@google/genai';
+import type { GoogleGenAI } from '@google/genai';
 import * as z from 'zod/v4';
 import { EngineError } from '../errors.js';
 import type { MediaBundle } from '../media/prepare.js';
@@ -77,11 +77,11 @@ async function callProvider<T>(request: () => Promise<T>): Promise<T> {
   try {
     return await request();
   } catch (error) {
-    if (error instanceof ApiError && error.status === 429) {
-      throw new EngineError('provider_limit', 'Gemini request limit reached (HTTP 429).');
-    }
-    const status = error instanceof ApiError ? ` (HTTP ${error.status})` : '';
-    throw new EngineError('provider_error', `Gemini request failed${status}.`);
+    // Not every SDK error is an ApiError (the Interactions API throws its own classes), so read the status field.
+    const status = (error as { status?: unknown } | null)?.status;
+    if (status === 429) throw new EngineError('provider_limit', 'Gemini request limit reached (HTTP 429).');
+    const detail = typeof status === 'number' ? ` (HTTP ${status})` : '';
+    throw new EngineError('provider_error', `Gemini request failed${detail}.`);
   }
 }
 

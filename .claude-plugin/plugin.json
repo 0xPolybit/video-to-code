@@ -9,7 +9,7 @@
   "license": "MIT",
   "keywords": ["video", "implementation-plan", "mcp", "gemini"],
   "network": {
-    "hosts": ["generativelanguage.googleapis.com"]
+    "hosts": ["generativelanguage.googleapis.com", "youtube.googleapis.com"]
   },
   "mcpServers": {
     "video-to-code": {

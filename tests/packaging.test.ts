@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { mockAnalyzer } from '../src/analysis/mock.js';
+import { connectClient } from './mcp-helpers.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readText = (file: string): string => readFileSync(path.join(root, file), 'utf8');
@@ -50,5 +52,30 @@ describe('plugin packaging', () => {
       source: 'local',
       path: './',
     });
+  });
+
+  it('ships the Codex MCP server in mcp.json, started from the plugin root', () => {
+    expect(readJson('mcp.json').mcpServers['video-to-code']).toEqual({
+      type: 'stdio',
+      command: 'node',
+      args: ['dist/mcp/main.js'],
+      cwd: './',
+    });
+  });
+
+  it('declares the Google hosts the engine reaches', () => {
+    expect(readJson('.claude-plugin/plugin.json').network.hosts).toEqual([
+      'generativelanguage.googleapis.com',
+      'youtube.googleapis.com',
+    ]);
+  });
+
+  it('reports the package version from the MCP server', async () => {
+    const { client, close } = await connectClient(mockAnalyzer);
+    try {
+      expect(client.getServerVersion()).toMatchObject({ name: 'video-to-code', version: pkg.version });
+    } finally {
+      await close();
+    }
   });
 });

@@ -4,7 +4,7 @@
     "video-to-code": {
       "type": "stdio",
       "command": "node",
-      "args": ["dist/mcp/main.js"],
+      "args": ["server/mcp-server.cjs"],
       "cwd": "./"
     }
   }

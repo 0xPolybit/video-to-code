@@ -1,41 +1,27 @@
 # Setup
 
-This guide installs Video to Code 0.1.0 in Claude Code and Codex, then runs two demos. The results are in [COVERAGE.md](COVERAGE.md). Claude Code was verified end to end. Codex is verified for install only.
+This guide installs Video to Code 0.1.0 in Claude Code and Codex, then runs two demos. The results are in [COVERAGE.md](COVERAGE.md). Claude Code was verified end to end, including installation straight from GitHub. Codex is verified for install, and its runtime demos were blocked by a usage limit.
 
 ## Requirements
 
-- Node.js 22.12 or later, and pnpm 11.
+- Node.js 22.12 or later. You do not need pnpm or a local build to install the plugin.
 - FFmpeg and `ffprobe` on PATH, for local `.mp4` and `.webm` files.
 - A Gemini API key from Google AI Studio, set as `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) in the environment that starts the client.
 - Optional: `YOUTUBE_API_KEY`, a YouTube Data API v3 key. With it, a YouTube link also sends its title and description.
 
 Keep keys out of the repo. Put them in your shell profile or a secret store.
 
-## 1. Get a clean checkout and build it
+## 1. Claude Code
+
+Verified with Claude Code 2.1.328. The public repository is also the marketplace, and the plugin ships a bundled server, so no build is needed:
 
 ```sh
-git clone https://github.com/0xPolybit/video-to-code.git
-cd video-to-code
-git checkout v0.1.0          # once the v0.1.0 tag exists
-pnpm install --frozen-lockfile
-pnpm build
-pnpm test                    # the live test is skipped unless you set a key
-```
-
-Both clients run the built server from `dist/`, so build before you install. `dist/` is not committed. Installing straight from GitHub without a local build does not work in 0.1.0.
-
-## 2. Claude Code
-
-Verified with Claude Code 2.1.328. Use absolute paths:
-
-```sh
-claude plugin validate /absolute/path/to/video-to-code
-claude plugin marketplace add /absolute/path/to/video-to-code
+claude plugin marketplace add 0xPolybit/video-to-code
 claude plugin install video-to-code@video-to-code
 claude plugin list           # video-to-code@video-to-code: enabled
 ```
 
-The plugin adds one skill (`video-to-code`) and one MCP server. The server runs `dist/mcp/main.js` from the plugin folder. Start Claude Code with your key in its environment:
+The plugin adds one skill (`video-to-code`) and one MCP server. The server runs `server/mcp-server.cjs` from the plugin folder. Start Claude Code with your key in its environment:
 
 ```sh
 export GEMINI_API_KEY=your-key    # POSIX shell
@@ -57,23 +43,31 @@ claude plugin uninstall video-to-code@video-to-code
 claude plugin marketplace remove video-to-code
 ```
 
-## 3. Codex CLI
+## 2. Codex CLI
 
 Install checks were run with Codex CLI 0.170.0:
 
 ```sh
-codex plugin marketplace add /absolute/path/to/video-to-code
+codex plugin marketplace add 0xPolybit/video-to-code
 codex plugin add video-to-code@video-to-code
 codex plugin list
 ```
 
-The Codex plugin carries the same skill, and an `mcp.json` that starts the same server. Export your key, then run `codex` and make the same request as in Claude Code.
+The Codex plugin carries the same skill and the same bundled server. `codex mcp list` shows the plugin's `video-to-code` server with its command, arguments and working directory.
 
-**Known gap in 0.1.0:** the server reads `GEMINI_API_KEY` from its environment, and Codex starts plugin MCP servers with a limited environment. We have not verified that the key reaches a plugin's server. If `analyze_video` returns `missing_api_key` with the variable set, Codex did not forward it. Codex documents `env_vars` for stdio MCP servers, but using that with a plugin server is unverified.
+**Known gap in 0.1.0:** Codex starts plugin MCP servers with a limited environment and does not forward `GEMINI_API_KEY`. `codex mcp list` shows only `PLUGIN_DATA` and `PLUGIN_ROOT` in the server's environment. `analyze_video` therefore returns `missing_api_key`. A manual entry with an explicit environment replaces the plugin's entry of the same name:
 
-The Codex runtime demos are not verified in this release. See [COVERAGE.md](COVERAGE.md).
+```sh
+# The version folder is the plugin version; after an update, use the new one.
+codex mcp add video-to-code \
+  --env GEMINI_API_KEY="$GEMINI_API_KEY" \
+  -- node "$HOME/.codex/plugins/cache/video-to-code/video-to-code/0.1.0/server/mcp-server.cjs"
+codex mcp list
+```
 
-## 4. Demo: a local file
+The Codex runtime demos are not verified in this release, because the account hit its usage limit. See [COVERAGE.md](COVERAGE.md).
+
+## 3. Demo: a local file
 
 The local demo uses a generated 12-second WebM of a search box. The query text types in, the old results stay, and new results appear after a pause. The demo repo is `tests/fixtures/planning/repo`, a small JavaScript project with an existing `debounce` helper.
 
@@ -93,7 +87,7 @@ Then, from inside the repo, ask Claude Code:
 
 The output should have the same shape as [examples/plan-local-file.md](examples/plan-local-file.md).
 
-## 5. Demo: a public YouTube link
+## 4. Demo: a public YouTube link
 
 From the same repo, ask:
 
@@ -101,7 +95,7 @@ From the same repo, ask:
 
 Without `YOUTUBE_API_KEY`, the plan reports title and description as not fetched. The output should have the same shape as [examples/plan-youtube.md](examples/plan-youtube.md).
 
-## 6. If something fails
+## 5. If something fails
 
 | Error | What to do |
 | --- | --- |
@@ -113,4 +107,4 @@ Without `YOUTUBE_API_KEY`, the plan reports title and description as not fetched
 | `ffmpeg_missing` | Install FFmpeg, and make sure `ffmpeg` and `ffprobe` are on PATH. |
 | The tools are missing | Run `claude plugin list` or `codex plugin list`, and check that the plugin is enabled. |
 
-`claude plugin validate` passes with one warning in 0.1.0: the plugin has no directory icon. The warning matters only for submitting to Anthropic's plugin directory.
+`claude plugin validate --profile directory` passes. Plain `claude plugin validate --strict` still reports one warning: `CLAUDE.md` at the repository root is development context, and the plugin does not load it. The shipped instructions live in `skills/video-to-code/SKILL.md`.

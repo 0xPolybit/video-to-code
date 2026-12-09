@@ -1,12 +1,17 @@
 {
   "name": "video-to-code",
+  "displayName": "Video to Code",
   "version": "0.1.0",
   "description": "Turn a video into timestamped concepts, then map one to your repository as an implementation plan.",
   "author": {
     "name": "Swastik Biswas"
   },
+  "homepage": "https://github.com/0xPolybit/video-to-code",
   "repository": "https://github.com/0xPolybit/video-to-code",
   "license": "MIT",
+  "icon": "./assets/logo.png",
+  "documentationUrl": "https://github.com/0xPolybit/video-to-code#readme",
+  "supportUrl": "https://github.com/0xPolybit/video-to-code/issues",
   "keywords": ["video", "implementation-plan", "mcp", "gemini"],
   "network": {
     "hosts": ["generativelanguage.googleapis.com", "youtube.googleapis.com"]
@@ -14,7 +19,7 @@
   "mcpServers": {
     "video-to-code": {
       "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/mcp/main.js"]
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/mcp-server.cjs"]
     }
   }
 }

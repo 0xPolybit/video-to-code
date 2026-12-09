@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENGINE_ERROR_CODES } from '../src/errors.js';
-import { ANALYZE_TOOL, INSPECT_TOOL, readSkill } from '../src/skill/contract.js';
+import { ANALYZE_TOOL, INSPECT_TOOL } from '../src/skill/contract.js';
+import { readSkill } from './skill-file.js';
 
 describe('shared skill contract', () => {
   const skill = readSkill();

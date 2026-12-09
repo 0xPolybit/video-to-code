@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { type AnalysisResult, AnalysisResultSchema } from '../src/analysis/schema.js';
-import { readSkill } from '../src/skill/contract.js';
 import { checkPlan, SECTIONS, section } from './plan-check.js';
+import { readSkill } from './skill-file.js';
 
 const fixture = (name: string) => fileURLToPath(new URL(`./fixtures/planning/${name}`, import.meta.url));
 const REPO = fixture('repo');

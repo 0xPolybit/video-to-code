@@ -1,19 +1,41 @@
 {
   "name": "video-to-code",
   "version": "0.1.0",
-  "private": true,
   "description": "Turns a video into timestamped concepts and a codebase-specific implementation plan.",
   "license": "MIT",
+  "author": {
+    "name": "Swastik Biswas",
+    "url": "https://octran.tech"
+  },
+  "homepage": "https://github.com/0xPolybit/video-to-code#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xPolybit/video-to-code.git"
+  },
+  "bugs": {
+    "url": "https://github.com/0xPolybit/video-to-code/issues"
+  },
+  "keywords": [
+    "video",
+    "implementation-plan",
+    "gemini",
+    "cli",
+    "code-planning"
+  ],
   "type": "module",
   "packageManager": "pnpm@11.19.0",
   "engines": {
     "node": ">=22.12"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/bundle.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "lint": "biome check ."
+    "lint": "biome check .",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

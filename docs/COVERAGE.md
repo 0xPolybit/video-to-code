@@ -39,6 +39,16 @@ Environment, 2026-12-08: Windows 11 with Git Bash, Node 24.20.0, pnpm 11.19.0, F
 | ChatGPT desktop app (Codex app) | Not available in this environment. Not tested. |
 | Claude desktop app, claude.ai | Not available in this environment. Not tested. |
 
+## Directory submission package (2026-12-10)
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| `claude plugin validate directory` | Pass | No warnings. The plugin provides one skill and no MCP server. |
+| `claude plugin validate --profile directory directory` | Pass | Exit 0. |
+| Install from the repository marketplace | Pass | Installed `video-to-plan@video-to-code` in an isolated config; `claude plugin list` shows it and `claude mcp list` shows no MCP servers. |
+| npm package install | Pass | `npm pack` produced a 31 KB tarball; a global install of that tarball ran `video-to-code analyze ... --analyzer mock --json`. The package is not published yet. |
+| Portal validation | Not run | Needs the paid claude.ai account. The previous portal run blocked the repository root on its local MCP server, scripts, lockfiles and the name. The new submission is the skill-only `directory/` folder, named `video-to-plan`. |
+
 ## Gemini
 
 - Default model: `gemini-4-hydrogen`. Verified live by both demos and the smoke test.

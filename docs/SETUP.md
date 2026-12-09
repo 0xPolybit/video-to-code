@@ -2,6 +2,8 @@
 
 This guide installs Video to Code 0.1.0 in Claude Code and Codex, then runs two demos. The results are in [COVERAGE.md](COVERAGE.md). Claude Code was verified end to end, including installation straight from GitHub. Codex is verified for install, and its runtime demos were blocked by a usage limit.
 
+> **Directory edition:** Anthropic's plugin directory lists **Video to Plan**, a skill-only edition in [`directory/`](../directory/README.md). It runs the published `video-to-code` CLI and ships no local MCP server, because the directory accepts local servers only from verified organizations. The rest of this guide covers the full GitHub plugin.
+
 ## Requirements
 
 - Node.js 22.12 or later. You do not need pnpm or a local build to install the plugin.

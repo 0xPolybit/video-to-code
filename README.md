@@ -141,6 +141,10 @@ codex mcp list
 
 Repeat the command after a plugin update if the version folder changed. The runtime demos are still unverified, because the account hit its usage limit.
 
+### Directory edition
+
+The Claude plugin directory lists **Video to Plan**, a skill-only edition in [`directory/`](directory/README.md). The directory accepts local MCP servers only from verified organizations, so this edition runs the published `video-to-code` CLI instead of shipping the server. The full plugin above remains the GitHub install.
+
 ### Build from source
 
 Development only. The committed bundle is the released server.
@@ -281,6 +285,17 @@ The live smoke test sends a public YouTube example to Gemini. It uses your quota
 ```sh
 VIDEO_TO_CODE_LIVE=1 GEMINI_API_KEY=your-key pnpm test tests/live
 ```
+
+### Publishing the CLI
+
+The directory edition runs the npm package, so publish the version its skill pins:
+
+```sh
+pnpm build
+npm publish --access public
+```
+
+`npm publish` runs the build again through `prepublishOnly`. The tarball contains `dist/`, the README and the license.
 
 ## Project layout
 

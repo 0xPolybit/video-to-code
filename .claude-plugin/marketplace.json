@@ -11,6 +11,12 @@
       "description": "Analyzes a public YouTube link or local MP4/WebM file and plans the chosen idea in the current repo. Ends at a plan.",
       "source": "./",
       "category": "productivity"
+    },
+    {
+      "name": "video-to-plan",
+      "description": "Directory edition. Runs the published CLI and plans the chosen idea in the current repo. Ends at a plan.",
+      "source": "./directory/",
+      "category": "productivity"
     }
   ]
 }

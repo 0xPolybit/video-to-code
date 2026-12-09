@@ -22,13 +22,27 @@ describe('plugin packaging', () => {
     });
   });
 
-  it('points the Claude Code MCP server at the file that pnpm build emits', () => {
+  it('points the Claude Code MCP server at the committed bundle', () => {
     const server = readJson('.claude-plugin/plugin.json').mcpServers['video-to-code'];
 
     expect(server.command).toBe('node');
-    expect(server.args).toEqual([`\${CLAUDE_PLUGIN_ROOT}/dist/mcp/main.js`]);
-    // tsconfig.build.json maps src/ to dist/, so the server source must exist at this path.
-    expect(existsSync(path.join(root, 'src/mcp/main.ts'))).toBe(true);
+    expect(server.args).toEqual([`\${CLAUDE_PLUGIN_ROOT}/server/mcp-server.cjs`]);
+    // Install copies the plugin without running pnpm, so the bundle must be committed.
+    expect(existsSync(path.join(root, 'server/mcp-server.cjs'))).toBe(true);
+  });
+
+  it('has a root plugin.json, because Codex does not load mcp.json without it', () => {
+    expect(readJson('plugin.json')).toMatchObject({ name: 'video-to-code', version: pkg.version });
+  });
+
+  it('declares the directory listing fields Anthropic reads', () => {
+    expect(readJson('.claude-plugin/plugin.json')).toMatchObject({
+      displayName: 'Video to Code',
+      icon: './assets/logo.png',
+      homepage: 'https://github.com/0xPolybit/video-to-code',
+      repository: 'https://github.com/0xPolybit/video-to-code',
+      author: { name: 'Swastik Biswas' },
+    });
   });
 
   it('has no root .mcp.json, because Codex loads that file and cannot expand the CLAUDE_PLUGIN_ROOT placeholder', () => {
@@ -58,7 +72,7 @@ describe('plugin packaging', () => {
     expect(readJson('mcp.json').mcpServers['video-to-code']).toEqual({
       type: 'stdio',
       command: 'node',
-      args: ['dist/mcp/main.js'],
+      args: ['server/mcp-server.cjs'],
       cwd: './',
     });
   });

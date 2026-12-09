@@ -2,14 +2,15 @@
 
 What was run for this release, and what it showed. A row says "Pass" only when that exact check ran. Anything else is marked as not run, blocked, or not available.
 
-Environment, 2026-12-08: Windows 11 with Git Bash, Node 24.20.0, pnpm 11.19.0, FFmpeg 7.1.1, Claude Code 2.1.328, Codex CLI 0.170.0.
+Environment, 2026-12-08: Windows 11 with Git Bash, Node 24.20.0, pnpm 11.19.0, FFmpeg 7.1.1, Claude Code 2.1.328, Codex CLI 0.170.0. Rechecked on 2026-12-09 on the same machine.
 
 ## Claude Code 2.1.328
 
 | Check | Result | Notes |
 | --- | --- | --- |
-| Manifests validate (`claude plugin validate`) | Pass, one warning | Warning: no directory icon (`ICON_MISSING`). It matters only for Anthropic's plugin directory. |
-| Install from a clean clone | Pass | Clone of `release/v0.1.0` at 41fbc42, then `pnpm install --frozen-lockfile` and `pnpm build`. Marketplace add, install and list all succeed. The plugin is read from the clone. |
+| Manifests validate (`claude plugin validate --profile directory`) | Pass | Exit 0, no findings. Plain `--strict` reports only that the development `CLAUDE.md` at the plugin root is not loaded as plugin context. |
+| Install with no local build | Pass | `claude plugin marketplace add <repo path>` and `claude plugin install` against the working tree; `claude mcp list` reports the server as connected. The GitHub shorthand is retested after the branch is pushed. The plugin now ships `server/mcp-server.cjs` and a directory icon. |
+| Standalone server bundle | Pass | Copied `server/mcp-server.cjs` into a folder with no `node_modules`; it started and listed `analyze_video` and `inspect_segment`. Also covered by `tests/bundle.test.ts`. |
 | Skill and MCP server load from the plugin | Pass | `claude plugin details` lists one skill and one MCP server. The tool runs as `mcp__plugin_video-to-code_video-to-code__analyze_video`. |
 | Server returns stable errors | Pass | With no key: `missing_api_key`, from the plugin's server (c524f76). |
 | Environment key reaches the server | Pass | With a placeholder value, the server called Gemini and returned `provider_error`, not `missing_api_key`. |
@@ -18,15 +19,15 @@ Environment, 2026-12-08: Windows 11 with Git Bash, Node 24.20.0, pnpm 11.19.0, F
 | Documented live smoke test (`tests/live`) | Pass | `VIDEO_TO_CODE_LIVE=1`, on the release branch at c6a73a8. It uses the same analyzer factory as the server. |
 | `inspect_segment` through a client | Not run | Covered by MCP tests (an FFmpeg clip, in-memory client), not by a client demo. |
 | Title and description via YouTube Data API | Not run | No `YOUTUBE_API_KEY` was available. |
-| Install from GitHub with no local build | Not run | Expected to fail, because `dist/` is not committed. Documented as unsupported. |
 
 ## Codex CLI 0.170.0
 
 | Check | Result | Notes |
 | --- | --- | --- |
 | Marketplace add and plugin add from a clean clone | Pass | Isolated `CODEX_HOME`. Installed `video-to-code@video-to-code` 0.1.0 from c524f76. |
+| Install the bundled plugin | Pass | Isolated `CODEX_HOME` on 2026-12-09. `codex plugin add` copied `server/mcp-server.cjs`, and `codex mcp list` shows the plugin's `video-to-code` server with the bundle as its command. |
 | Skill visible to the model | Pass | `codex debug prompt-input` lists `video-to-code:video-to-code`. Checked on the release tree at c524f76. |
-| MCP server from `mcp.json` starts | Not verified | No model session could start, so the server was never started from a session. |
+| MCP server starts inside a session | Not verified | `codex mcp list` shows the server config, but no model session could start to launch it. |
 | Local-file demo | Blocked | The ChatGPT account reached its Codex usage limit. The error gives a reset of Dec 10, 2026, 1:38 PM. |
 | Public YouTube demo | Blocked | Same limit. |
 | Gemini key reaches the plugin's server | Not verified | See the known gap in [SETUP.md](SETUP.md). |

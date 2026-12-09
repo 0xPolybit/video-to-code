@@ -38,6 +38,7 @@
 - [Known limitations](#known-limitations)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
+- [Sponsor](#sponsor)
 - [License](#license)
 
 ## Overview
@@ -49,7 +50,7 @@ The project ships one skill and one MCP server, packaged for two clients:
 - **Claude Code**, installed from a plugin marketplace.
 - **Codex CLI**, installed from a plugin marketplace.
 
-Both clients load the same skill (`skills/video-to-code/SKILL.md`) and the same server (`dist/mcp/main.js`).
+Both clients load the same skill (`skills/video-to-code/SKILL.md`) and the same bundled server (`server/mcp-server.cjs`).
 
 ## How it works
 
@@ -87,50 +88,69 @@ The `video-to-code` CLI runs steps 1 and 2 on its own.
 
 | Requirement | Notes |
 | --- | --- |
-| Node.js 22.12 or later | Runs the CLI and the MCP server from `dist/`. |
-| pnpm 11 | Installs dependencies and builds the project. |
+| Node.js 22.12 or later | Runs the bundled MCP server and the CLI. |
+| pnpm 11 | Development only: installs dependencies and rebuilds the project. |
 | FFmpeg, with `ffmpeg` and `ffprobe` on `PATH` | Needed for local `.mp4` and `.webm` files. |
 | `GEMINI_API_KEY` or `GOOGLE_API_KEY` | Needed for real analysis. The mock analyzer needs no key. |
 | `YOUTUBE_API_KEY` (optional) | A YouTube Data API v3 key. It adds the video's title and description. |
 
 ## Installation
 
-Both clients run the built server from `dist/`, which is not committed, so build first. Installing straight from GitHub without a local build is not supported yet.
-
-### Build
-
-```sh
-git clone https://github.com/0xPolybit/video-to-code.git
-cd video-to-code
-git checkout v0.1.0          # optional: the released version
-pnpm install --frozen-lockfile
-pnpm build
-```
+The plugin ships a bundled MCP server, so there is nothing to build and no `npm install` step. You need Node.js 22.12 or later. Both clients install straight from GitHub.
 
 ### Claude Code
 
-Use absolute paths. Verified with Claude Code 2.1.328.
+Verified with Claude Code 2.1.328:
 
 ```sh
-claude plugin validate /absolute/path/to/video-to-code
-claude plugin marketplace add /absolute/path/to/video-to-code
+claude plugin marketplace add 0xPolybit/video-to-code
 claude plugin install video-to-code@video-to-code
 claude plugin list
 ```
 
-The plugin adds one skill and one MCP server.
+The plugin adds one skill and one MCP server. Start Claude Code with your Gemini key in its environment:
+
+```sh
+export GEMINI_API_KEY=your-key   # POSIX shell
+claude
+```
 
 ### Codex CLI
 
-Install and skill discovery were verified with Codex CLI 0.170.0.
+Install checks were run with Codex CLI 0.170.0:
 
 ```sh
-codex plugin marketplace add /absolute/path/to/video-to-code
+codex plugin marketplace add 0xPolybit/video-to-code
 codex plugin add video-to-code@video-to-code
 codex plugin list
 ```
 
-In 0.1.0 the plugin's MCP server does not start in Codex, so `analyze_video` is unavailable there. See [Known limitations](#known-limitations).
+Codex starts the same bundled server and loads the same skill. In 0.1.0, Codex does not forward `GEMINI_API_KEY` to a plugin's server, so analysis returns `missing_api_key` even when the variable is set. See [Codex key forwarding](#codex-key-forwarding).
+
+### Codex key forwarding
+
+Codex 0.170.0 starts plugin MCP servers with a limited environment. `codex mcp list` shows only `PLUGIN_DATA` and `PLUGIN_ROOT` for the plugin server, so `GEMINI_API_KEY` does not reach it. A manual entry with an explicit environment replaces the plugin's entry of the same name:
+
+```sh
+# Verified path layout; the version folder changes when the plugin version does.
+codex mcp add video-to-code \
+  --env GEMINI_API_KEY="$GEMINI_API_KEY" \
+  -- node "$HOME/.codex/plugins/cache/video-to-code/video-to-code/0.1.0/server/mcp-server.cjs"
+codex mcp list
+```
+
+Repeat the command after a plugin update if the version folder changed. The runtime demos are still unverified, because the account hit its usage limit.
+
+### Build from source
+
+Development only. The committed bundle is the released server.
+
+```sh
+git clone https://github.com/0xPolybit/video-to-code.git
+cd video-to-code
+pnpm install --frozen-lockfile
+pnpm build
+```
 
 ## Usage
 
@@ -249,10 +269,12 @@ pnpm install
 pnpm lint        # Biome: lint and format check
 pnpm typecheck   # TypeScript, no emit
 pnpm test        # Vitest; provider calls are mocked
-pnpm build       # emits dist/
+pnpm build       # emits dist/ and rebuilds server/mcp-server.cjs
 ```
 
-CI runs these on Node 22 and 24, then runs the built CLI with the mock analyzer. It uses no secrets.
+CI runs these on Node 22 and 24, fails if the committed bundle differs from a fresh build, then runs the built CLI with the mock analyzer. It uses no secrets.
+
+The committed `server/mcp-server.cjs` is an unminified esbuild bundle of `src/mcp/main.ts` and its dependencies. Source stays in `src/`; `pnpm build` regenerates the bundle.
 
 The live smoke test sends a public YouTube example to Gemini. It uses your quota, so run it only on request (POSIX shell):
 
@@ -266,7 +288,10 @@ VIDEO_TO_CODE_LIVE=1 GEMINI_API_KEY=your-key pnpm test tests/live
 .claude-plugin/    Claude Code plugin manifest and marketplace entry
 .codex-plugin/     Codex plugin manifest
 .agents/plugins/   Codex marketplace entry
+plugin.json        Root manifest, which Codex needs before it loads mcp.json
 mcp.json           Codex MCP server entry
+server/            Committed single-file MCP server bundle
+scripts/           Build scripts, including the server bundler
 skills/            The shared skill, video-to-code/SKILL.md
 src/
   analysis/        VideoAnalyzer interface, Gemini and mock analyzers, result schema
@@ -290,11 +315,9 @@ docs/              Setup, coverage, release notes and sample plans
 
 Limitations for v0.1.0:
 
-- **Codex: the MCP server does not start in 0.1.0.** Codex loads `mcp.json` only when the plugin has a root `plugin.json`, and it drops pnpm's symlinked `node_modules` when it copies the plugin. A fix is in progress and is not in a release yet. Install and skill discovery passed with Codex CLI 0.170.0.
-- **Codex does not pass `GEMINI_API_KEY` to the plugin's server.** Verified with Codex CLI 0.170.0, so analysis through the plugin fails with `missing_api_key`.
-- **Install from GitHub needs a local build.** `dist/` is not committed.
+- **Codex does not pass `GEMINI_API_KEY` to the plugin's server.** Verified with Codex CLI 0.170.0, so analysis through the plugin fails with `missing_api_key`. See [Codex key forwarding](#codex-key-forwarding) for the workaround.
+- **Codex runtime demos are not verified.** Installation and skill discovery passed; the Codex account hit its usage limit before the demos ran.
 - **Caption tracks are not fetched.**
-- **No directory icon.** The Claude Code validator warns about it. This matters only for Anthropic's plugin directory.
 - **No client-level `inspect_segment` demo.** It is covered by MCP tests.
 
 ## Roadmap
@@ -309,6 +332,19 @@ Limitations for v0.1.0:
 2. Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`. CI runs them on Node 22 and 24.
 3. Keep provider calls mocked in tests. Run the live smoke test only with a key you control.
 4. To add a video source, add one adapter in `src/sources/` and register it in `src/sources/index.ts`.
+
+## Sponsor
+
+Video to Code is sponsored by [Octran Technologies](https://octran.tech).
+
+<div align="center">
+  <a href="https://octran.tech">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/octran-logo-dark.png">
+      <img src="assets/octran-logo-light.png" alt="Octran Technologies" width="128">
+    </picture>
+  </a>
+</div>
 
 ## License
 

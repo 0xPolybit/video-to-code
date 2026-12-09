@@ -32,5 +32,8 @@ jobs:
       - run: node --test
         working-directory: tests/fixtures/planning/repo
       - run: pnpm build
+      # The bundle is committed because plugin installs do not run pnpm, so rebuilds must not change it.
+      - name: Fail if the committed server bundle is stale
+        run: git diff --exit-code -- server/mcp-server.cjs
       # Offline smoke test of the built CLI. CI sets no API key, so this uses the mock analyzer.
       - run: node dist/cli/main.js analyze "https://youtu.be/aBcDeFgHiJk" --analyzer mock

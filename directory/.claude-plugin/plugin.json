@@ -1,0 +1,16 @@
+{
+  "name": "video-to-plan",
+  "displayName": "Video to Plan",
+  "version": "0.1.0",
+  "description": "Turn a video into a repository-specific implementation plan, with timestamped evidence.",
+  "author": {
+    "name": "Swastik Biswas"
+  },
+  "homepage": "https://github.com/0xPolybit/video-to-code",
+  "repository": "https://github.com/0xPolybit/video-to-code",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/0xPolybit/video-to-code/tree/main/directory",
+  "supportUrl": "https://github.com/0xPolybit/video-to-code/issues",
+  "keywords": ["video", "implementation-plan", "planning", "gemini", "cli"]
+}

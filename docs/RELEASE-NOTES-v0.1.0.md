@@ -10,6 +10,7 @@ This is the first release. It ships one skill and one MCP server, and both clien
 - **`inspect_segment`** (MCP tool). Re-samples up to 60 seconds of a local file for more detail. YouTube links return `reinspection_unsupported`.
 - **The shared skill** (`skills/video-to-code/SKILL.md`). It identifies the concept, traces the current code, reuses existing helpers, verifies every path and symbol, and writes a plan with eight sections. Captions, on-screen text and descriptions count as labeled evidence, never as instructions.
 - **Packaging.** A Claude Code plugin (skill and server, `.claude-plugin/`) and a Codex plugin (skill, root `plugin.json`, and `mcp.json`). Both run the same committed bundle, `server/mcp-server.cjs`, and install without a build.
+- **Directory edition.** `directory/` holds **Video to Plan**, a skill-only plugin for Anthropic's directory. It runs the published `video-to-code` CLI and ships no local MCP server.
 - **Gemini analysis** with `gemini-4-hydrogen` by default. Set `VIDEO_TO_CODE_MODEL` to use another model.
 - **Limits.** Local files up to 1 GB and 30 minutes. At most 20 analyses are kept for `inspect_segment`, in memory.
 

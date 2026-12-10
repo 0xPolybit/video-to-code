@@ -18,10 +18,10 @@ Keep keys out of the repo. Put them in your shell profile or a secret store.
 Verified with Claude Code 2.1.328. The public repository is also the marketplace, and the plugin ships a bundled server, so no build is needed:
 
 ```sh
-claude plugin marketplace add 0xPolybit/video-to-code
-claude plugin install video-to-code@video-to-code
-claude plugin list           # video-to-code@video-to-code: enabled
+claude plugin marketplace add 0xPolybit/video-to-code && claude plugin install video-to-code@video-to-code
 ```
+
+`claude plugin list` should show `video-to-code@video-to-code: enabled`.
 
 The plugin adds one skill (`video-to-code`) and one MCP server. The server runs `server/mcp-server.cjs` from the plugin folder. Start Claude Code with your key in its environment:
 
@@ -50,10 +50,10 @@ claude plugin marketplace remove video-to-code
 Install checks were run with Codex CLI 0.170.0:
 
 ```sh
-codex plugin marketplace add 0xPolybit/video-to-code
-codex plugin add video-to-code@video-to-code
-codex plugin list
+codex plugin marketplace add 0xPolybit/video-to-code && codex plugin add video-to-code@video-to-code
 ```
+
+`codex plugin list` should show `video-to-code` as installed.
 
 The Codex plugin carries the same skill and the same bundled server. `codex mcp list` shows the plugin's `video-to-code` server with its command, arguments and working directory.
 

@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../src/cli/run.js';
 import { EngineError } from '../src/errors.js';
-import { probe } from '../src/media/ffmpeg.js';
+import { probe, runTool } from '../src/media/ffmpeg.js';
 import { assertDuration, baseInterval, prepareLocalMedia, windowsAround } from '../src/media/prepare.js';
 import { prepareSegment } from '../src/media/segment.js';
 
@@ -37,6 +37,22 @@ describe('duration bound', () => {
   it('accepts videos up to 30 minutes and refuses longer ones', () => {
     expect(() => assertDuration(1800)).not.toThrow();
     expect(() => assertDuration(1801)).toThrow(EngineError);
+  });
+});
+
+describe('ffmpeg_missing error path', () => {
+  it('throws ffmpeg_missing when the tool is not on PATH', async () => {
+    const emptyDir = mkdtempSync(path.join(os.tmpdir(), 'vtc-empty-'));
+    const originalPath = process.env.PATH ?? '';
+    try {
+      process.env.PATH = emptyDir;
+      const error = await runTool('ffmpeg', ['-version']).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(EngineError);
+      expect((error as EngineError).code).toBe('ffmpeg_missing');
+    } finally {
+      process.env.PATH = originalPath;
+      await rm(emptyDir, { recursive: true, force: true });
+    }
   });
 });
 

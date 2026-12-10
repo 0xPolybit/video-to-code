@@ -26,7 +26,14 @@ claude plugin list           # video-to-code@video-to-code: enabled
 The plugin adds one skill (`video-to-code`) and one MCP server. The server runs `server/mcp-server.cjs` from the plugin folder. Start Claude Code with your key in its environment:
 
 ```sh
-export GEMINI_API_KEY=your-key    # POSIX shell
+export GEMINI_API_KEY=YOUR_API_KEY    # POSIX shell
+claude
+```
+
+In PowerShell:
+
+```powershell
+$env:GEMINI_API_KEY = "YOUR_API_KEY"
 claude
 ```
 

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/0xPolybit/video-to-code/discussions
+    about: Ask a question or share an idea. Discussions are better for open-ended topics.
+  - name: Sample plan
+    url: https://github.com/0xPolybit/video-to-code/blob/main/docs/examples/plan-youtube.md
+    about: See what a finished plan looks like before you report a problem with one.

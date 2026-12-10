@@ -1,0 +1,63 @@
+name: Bug report
+description: Something does not work the way the README describes.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Remove API keys, private URLs and private media before you paste anything below.
+  - type: input
+    id: version
+    attributes:
+      label: Video to Code version
+      description: From `package.json`, the plugin manifest, or the release you installed.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: How you run it
+      options:
+        - Claude Code plugin
+        - Codex CLI plugin
+        - video-to-code CLI
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: error
+    attributes:
+      label: Error code, if the tool returned one
+      description: For example `missing_api_key`, `provider_error` or `ffmpeg_missing`.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Paste the relevant output. Redact keys and private URLs.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed API keys, private URLs and private media from this report.
+          required: true
+        - label: I searched existing issues and found no duplicate.
+          required: true

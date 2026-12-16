@@ -1,6 +1,6 @@
-# Coverage for v0.1.0
+# Coverage
 
-What was run for this release, and what it showed. A row says "Pass" only when that exact check ran. Anything else is marked as not run, blocked, or not available.
+What was run for the plugins and releases, and what it showed. A row says "Pass" only when that exact check ran. Anything else is marked as not run, blocked, or not available.
 
 Environment, 2026-12-08: Windows 11 with Git Bash, Node 24.20.0, pnpm 11.19.0, FFmpeg 7.1.1, Claude Code 2.1.328, Codex CLI 0.170.0. Rechecked on 2026-12-09 on the same machine.
 
@@ -9,7 +9,7 @@ Environment, 2026-12-08: Windows 11 with Git Bash, Node 24.20.0, pnpm 11.19.0, F
 | Check | Result | Notes |
 | --- | --- | --- |
 | Manifests validate (`claude plugin validate --profile directory`) | Pass | Exit 0, no findings. Plain `--strict` reports only that the development `CLAUDE.md` at the plugin root is not loaded as plugin context. |
-| Install with no local build | Pass | `claude plugin marketplace add <repo path>` and `claude plugin install` against the working tree; `claude mcp list` reports the server as connected. The GitHub shorthand is retested after the branch is pushed. The plugin now ships `server/mcp-server.cjs` and a directory icon. |
+| Install with no local build | Pass | `claude plugin marketplace add <repo path>` and `claude plugin install` against the working tree; `claude mcp list` reports the server as connected. The `0xPolybit/video-to-code` GitHub shorthand added the marketplace too. The plugin ships `server/mcp-server.cjs` and a directory icon. |
 | Standalone server bundle | Pass | Copied `server/mcp-server.cjs` into a folder with no `node_modules`; it started and listed `analyze_video` and `inspect_segment`. Also covered by `tests/bundle.test.ts`. |
 | Skill and MCP server load from the plugin | Pass | `claude plugin details` lists one skill and one MCP server. The tool runs as `mcp__plugin_video-to-code_video-to-code__analyze_video`. |
 | Server returns stable errors | Pass | With no key: `missing_api_key`, from the plugin's server (c524f76). |
@@ -28,8 +28,8 @@ Environment, 2026-12-08: Windows 11 with Git Bash, Node 24.20.0, pnpm 11.19.0, F
 | Install the bundled plugin | Pass | Isolated `CODEX_HOME` on 2026-12-09. `codex plugin add` copied `server/mcp-server.cjs`, and `codex mcp list` shows the plugin's `video-to-code` server with the bundle as its command. |
 | Skill visible to the model | Pass | `codex debug prompt-input` lists `video-to-code:video-to-code`. Checked on the release tree at c524f76. |
 | MCP server starts inside a session | Not verified | `codex mcp list` shows the server config, but no model session could start to launch it. |
-| Local-file demo | Blocked | The ChatGPT account reached its Codex usage limit. The error gives a reset of Dec 10, 2026, 1:38 PM. |
-| Public YouTube demo | Blocked | Same limit. |
+| Local-file demo | Not run | The ChatGPT account hit its Codex usage limit on 2026-12-10. The account is logged in again as of 2026-12-17; the demo has not been retried. |
+| Public YouTube demo | Not run | Same usage-limit block; not retried yet. |
 | Gemini key reaches the plugin's server | Not verified | See the known gap in [SETUP.md](SETUP.md). |
 
 ## Other clients
@@ -54,10 +54,10 @@ Environment, 2026-12-08: Windows 11 with Git Bash, Node 24.20.0, pnpm 11.19.0, F
 - Default model: `gemini-4-hydrogen`. Verified live by both demos and the smoke test.
 - On 2026-12-08, the model returned HTTP 503 ("high demand") for several minutes during testing. Later runs succeeded.
 
-## Checks on the release branch
+## Checks on main (2026-12-17)
 
 | Check | Result |
 | --- | --- |
 | `pnpm lint`, `pnpm typecheck`, `pnpm build` | Pass. CI runs them on Node 22 and 24. |
-| `pnpm test` | 130 passed, 1 skipped (the live test, which needs a key). |
+| `pnpm test` | 140 passed, 1 skipped (the live test, which needs a key). |
 | Fixture repo tests (`node --test` in `tests/fixtures/planning/repo`) | Pass, 2 tests. |

@@ -11,7 +11,7 @@ body:
     attributes:
       label: Video to Code version
       description: From `package.json`, the plugin manifest, or the release you installed.
-      placeholder: "0.1.0"
+      placeholder: "0.2.0"
     validations:
       required: true
   - type: dropdown

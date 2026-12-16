@@ -12,7 +12,7 @@ Plan a change to the current repository from a video. The CLI reads the video. Y
 Run the pinned CLI with the Bash tool:
 
 ```sh
-npx --yes video-to-code@0.1.0 analyze "<video>" --goal "<goal>" --json
+npx --yes video-to-code@0.2.0 analyze "<video>" --goal "<goal>" --json
 ```
 
 - Put the public YouTube link, or the absolute path to a local `.mp4` or `.webm` file, in place of `<video>`.

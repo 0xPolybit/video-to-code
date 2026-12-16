@@ -1,7 +1,7 @@
 {
   "name": "video-to-plan",
   "displayName": "Video to Plan",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn a video into a repository-specific implementation plan, with timestamped evidence.",
   "author": {
     "name": "Swastik Biswas"

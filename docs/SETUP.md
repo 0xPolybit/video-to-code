@@ -1,8 +1,8 @@
 # Setup
 
-This guide installs Video to Code 0.1.0 in Claude Code and Codex, then runs two demos. The results are in [COVERAGE.md](COVERAGE.md). Claude Code was verified end to end, including installation straight from GitHub. Codex is verified for install, and its runtime demos were blocked by a usage limit.
+This guide installs Video to Code 0.2.0 in Claude Code and Codex, then runs two demos. The results are in [COVERAGE.md](COVERAGE.md). Claude Code was verified end to end, including installation straight from GitHub. Codex is verified for install, and its runtime demos are still unverified.
 
-> **Directory edition:** Anthropic's plugin directory lists **Video to Plan**, a skill-only edition in [`directory/`](../directory/README.md). It runs the published `video-to-code` CLI and ships no local MCP server, because the directory accepts local servers only from verified organizations. The rest of this guide covers the full GitHub plugin.
+> **Directory edition:** The repository includes **Video to Plan**, the skill-only edition in [`directory/`](../directory/README.md) prepared for Anthropic's plugin directory. It runs the `video-to-code` CLI from npm and ships no local MCP server, because the directory accepts local servers only from verified organizations. The rest of this guide covers the full GitHub plugin.
 
 ## Requirements
 
@@ -64,17 +64,17 @@ codex plugin marketplace add 0xPolybit/video-to-code && codex plugin add video-t
 
 The Codex plugin carries the same skill and the same bundled server. `codex mcp list` shows the plugin's `video-to-code` server with its command, arguments and working directory.
 
-**Known gap in 0.1.0:** Codex starts plugin MCP servers with a limited environment and does not forward `GEMINI_API_KEY`. `codex mcp list` shows only `PLUGIN_DATA` and `PLUGIN_ROOT` in the server's environment. `analyze_video` therefore returns `missing_api_key`. A manual entry with an explicit environment replaces the plugin's entry of the same name:
+**Known gap:** Codex starts plugin MCP servers with a limited environment and does not forward `GEMINI_API_KEY`. `codex mcp list` shows only `PLUGIN_DATA` and `PLUGIN_ROOT` in the server's environment. `analyze_video` therefore returns `missing_api_key`. A manual entry with an explicit environment replaces the plugin's entry of the same name:
 
 ```sh
 # The version folder is the plugin version; after an update, use the new one.
 codex mcp add video-to-code \
   --env GEMINI_API_KEY="$GEMINI_API_KEY" \
-  -- node "$HOME/.codex/plugins/cache/video-to-code/video-to-code/0.1.0/server/mcp-server.cjs"
+  -- node "$HOME/.codex/plugins/cache/video-to-code/video-to-code/0.2.0/server/mcp-server.cjs"
 codex mcp list
 ```
 
-The Codex runtime demos are not verified in this release, because the account hit its usage limit. See [COVERAGE.md](COVERAGE.md).
+The Codex runtime demos are not verified in this release. See [COVERAGE.md](COVERAGE.md).
 
 ## 3. Demo: a local file
 

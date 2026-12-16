@@ -29,7 +29,7 @@ function toolError(error: EngineError) {
 
 /** Builds the MCP server: analyze_video returns an analysisId and a brief, and inspect_segment re-samples one range. */
 export function createVideoToCodeServer(analyzer: VideoAnalyzer): McpServer {
-  const server = new McpServer({ name: 'video-to-code', version: '0.1.0' });
+  const server = new McpServer({ name: 'video-to-code', version: '0.2.0' });
   const analyses = new Map<string, StoredAnalysis>();
 
   server.registerTool(

@@ -4,23 +4,30 @@ All notable changes to Video to Code are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
 ### Added
 
 - Demo GIF at the top of the README, rendered from the saved sample run in `docs/examples/plan-youtube.md`.
 - `CONTRIBUTING.md` with setup, the checks CI runs, and the rules for changes.
 - Issue templates for bug reports and feature requests, and a link to GitHub Discussions.
 - Social preview image at `assets/social-preview.png`.
+- Skill-only directory edition in `directory/` (Video to Plan). It ships no local MCP server, scripts or lockfiles and runs the `video-to-code` CLI from npm.
+- The `video-to-code` CLI is packaged for npm as `video-to-code@0.2.0`.
+- PowerShell instructions for setting the Gemini key in the README and setup guide.
+- A test for the `ffmpeg_missing` error path when `ffmpeg` is not on `PATH`.
 
 ### Changed
 
 - Each client installs with one pasted line: `marketplace add` and `plugin install` are chained with `&&`.
 - The README header links the sample plan and drops the banner. The banner file stays in `assets/`.
+- Both plugins install from GitHub without a build. `server/mcp-server.cjs` is committed, and CI fails if it is stale.
+- The directory plugin is named `video-to-plan` and uses `.claude-plugin/icon.png` for Anthropic's directory review.
 
-### Since 0.1.0
+### Limits
 
-- The plugins install from GitHub without a build. `server/mcp-server.cjs` is committed, and CI fails if it is stale.
-- A skill-only directory edition, `directory/` (Video to Plan), runs the published `video-to-code` CLI.
-- The `video-to-code` CLI is packaged for npm. It is not published yet.
+- Codex 0.170.0 does not forward `GEMINI_API_KEY` to plugin servers. The README documents the manual override.
+- The Codex runtime demos were not verified in this release.
 
 ## [0.1.0] - 2026-12-08
 
@@ -44,5 +51,6 @@ First release.
 - Codex 0.170.0 does not forward `GEMINI_API_KEY` to plugin servers. The README documents the manual override.
 - The Codex runtime demos were not verified in this release.
 
-[Unreleased]: https://github.com/0xPolybit/video-to-code/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/0xPolybit/video-to-code/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/0xPolybit/video-to-code/releases/tag/v0.2.0
 [0.1.0]: https://github.com/0xPolybit/video-to-code/releases/tag/v0.1.0

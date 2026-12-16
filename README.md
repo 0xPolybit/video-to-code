@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="assets/readme-banner-wide.png" alt="Video to Code: turn a video into a code plan" width="938">
+<img src="assets/demo.gif" alt="Demo: a video's timestamped evidence becomes a plan that names the repo files it checked" width="900">
+
+<p><sub>Replay of a saved run, not a live recording. The full output is in <a href="docs/examples/plan-youtube.md">docs/examples/plan-youtube.md</a>.</sub></p>
 
 <h1>Video to Code</h1>
 
@@ -15,6 +17,13 @@
   <img src="https://img.shields.io/badge/MCP-server-8A2BE2" alt="MCP server">
   <img src="https://img.shields.io/badge/Claude%20Code-plugin-D97757" alt="Claude Code plugin">
   <img src="https://img.shields.io/badge/Codex-plugin-412991" alt="Codex plugin">
+</p>
+
+<p>
+  <a href="docs/examples/plan-youtube.md"><strong>Sample plan</strong></a> ·
+  <a href="#installation">Install</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
 </div>
@@ -103,12 +112,10 @@ The plugin ships a bundled MCP server, so there is nothing to build and no `npm 
 Verified with Claude Code 2.1.328:
 
 ```sh
-claude plugin marketplace add 0xPolybit/video-to-code
-claude plugin install video-to-code@video-to-code
-claude plugin list
+claude plugin marketplace add 0xPolybit/video-to-code && claude plugin install video-to-code@video-to-code
 ```
 
-The plugin adds one skill and one MCP server. Start Claude Code with your Gemini key in its environment:
+Run `claude plugin list` to confirm it is enabled. The plugin adds one skill and one MCP server. Start Claude Code with your Gemini key in its environment:
 
 ```sh
 export GEMINI_API_KEY=your-key   # POSIX shell
@@ -120,12 +127,10 @@ claude
 Install checks were run with Codex CLI 0.170.0:
 
 ```sh
-codex plugin marketplace add 0xPolybit/video-to-code
-codex plugin add video-to-code@video-to-code
-codex plugin list
+codex plugin marketplace add 0xPolybit/video-to-code && codex plugin add video-to-code@video-to-code
 ```
 
-Codex starts the same bundled server and loads the same skill. In 0.1.0, Codex does not forward `GEMINI_API_KEY` to a plugin's server, so analysis returns `missing_api_key` even when the variable is set. See [Codex key forwarding](#codex-key-forwarding).
+Run `codex plugin list` to confirm it is installed. Codex starts the same bundled server and loads the same skill. In 0.1.0, Codex does not forward `GEMINI_API_KEY` to a plugin's server, so analysis returns `missing_api_key` even when the variable is set. See [Codex key forwarding](#codex-key-forwarding).
 
 ### Codex key forwarding
 
@@ -347,6 +352,8 @@ Limitations for v0.1.0:
 2. Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`. CI runs them on Node 22 and 24.
 3. Keep provider calls mocked in tests. Run the live smoke test only with a key you control.
 4. To add a video source, add one adapter in `src/sources/` and register it in `src/sources/index.ts`.
+
+The full guide, with setup, good first issues and issue reporting, is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Sponsor
 

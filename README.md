@@ -118,7 +118,14 @@ claude plugin marketplace add 0xPolybit/video-to-code && claude plugin install v
 Run `claude plugin list` to confirm it is enabled. The plugin adds one skill and one MCP server. Start Claude Code with your Gemini key in its environment:
 
 ```sh
-export GEMINI_API_KEY=your-key   # POSIX shell
+export GEMINI_API_KEY=YOUR_API_KEY   # POSIX shell
+claude
+```
+
+In PowerShell:
+
+```powershell
+$env:GEMINI_API_KEY = "YOUR_API_KEY"
 claude
 ```
 
@@ -165,11 +172,18 @@ pnpm build
 
 ### With your coding client
 
-Export your key in the shell that starts the client, then ask for a plan:
+Set your key in the shell that starts the client, then ask for a plan:
 
 ```sh
-export GEMINI_API_KEY=your-key   # POSIX shell
+export GEMINI_API_KEY=YOUR_API_KEY   # POSIX shell
 claude                           # or: codex
+```
+
+In PowerShell:
+
+```powershell
+$env:GEMINI_API_KEY = "YOUR_API_KEY"
+claude  # or: codex
 ```
 
 ```text

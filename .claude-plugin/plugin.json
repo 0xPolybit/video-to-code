@@ -1,7 +1,7 @@
 {
   "name": "video-to-code",
   "displayName": "Video to Code",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn a video into timestamped concepts, then map one to your repository as an implementation plan.",
   "author": {
     "name": "Swastik Biswas"

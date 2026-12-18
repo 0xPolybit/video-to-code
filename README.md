@@ -137,7 +137,7 @@ Install checks were run with Codex CLI 0.170.0:
 codex plugin marketplace add 0xPolybit/video-to-code && codex plugin add video-to-code@video-to-code
 ```
 
-Run `codex plugin list` to confirm it is installed. Codex starts the same bundled server and loads the same skill. In 0.1.0, Codex does not forward `GEMINI_API_KEY` to a plugin's server, so analysis returns `missing_api_key` even when the variable is set. See [Codex key forwarding](#codex-key-forwarding).
+Run `codex plugin list` to confirm it is installed. Codex starts the same bundled server and loads the same skill. Codex does not forward `GEMINI_API_KEY` to a plugin's server, so analysis returns `missing_api_key` even when the variable is set. See [Codex key forwarding](#codex-key-forwarding).
 
 ### Codex key forwarding
 
@@ -147,7 +147,7 @@ Codex 0.170.0 starts plugin MCP servers with a limited environment. `codex mcp l
 # Verified path layout; the version folder changes when the plugin version does.
 codex mcp add video-to-code \
   --env GEMINI_API_KEY="$GEMINI_API_KEY" \
-  -- node "$HOME/.codex/plugins/cache/video-to-code/video-to-code/0.1.0/server/mcp-server.cjs"
+  -- node "$HOME/.codex/plugins/cache/video-to-code/video-to-code/0.2.0/server/mcp-server.cjs"
 codex mcp list
 ```
 
@@ -155,7 +155,7 @@ Repeat the command after a plugin update if the version folder changed. The runt
 
 ### Directory edition
 
-The Claude plugin directory lists **Video to Plan**, a skill-only edition in [`directory/`](directory/README.md). The directory accepts local MCP servers only from verified organizations, so this edition runs the published `video-to-code` CLI instead of shipping the server. The full plugin above remains the GitHub install.
+The repository includes **Video to Plan**, a skill-only edition in [`directory/`](directory/README.md) prepared for Anthropic's plugin directory. The directory accepts local MCP servers only from verified organizations, so this edition runs the `video-to-code` CLI from npm instead of shipping the server. Install it from this repository with `/plugin install video-to-plan --marketplace 0xPolybit/video-to-code`; the full plugin above remains the main GitHub install.
 
 ### Build from source
 
@@ -341,13 +341,14 @@ docs/              Setup, coverage, release notes and sample plans
 ## Documentation
 
 - [Setup guide](docs/SETUP.md): installing in both clients, two demos, and troubleshooting.
-- [Coverage](docs/COVERAGE.md): what was run for v0.1.0, and what passed, was blocked, or was not run.
+- [Coverage](docs/COVERAGE.md): what was run for the plugins and releases, and what passed, was blocked, or was not run.
+- [Release notes for v0.2.0](docs/RELEASE-NOTES-v0.2.0.md).
 - [Release notes for v0.1.0](docs/RELEASE-NOTES-v0.1.0.md).
 - [Sample plans](docs/examples/): one from a local file and one from a YouTube link.
 
 ## Known limitations
 
-Limitations for v0.1.0:
+Limitations for v0.2.0:
 
 - **Codex does not pass `GEMINI_API_KEY` to the plugin's server.** Verified with Codex CLI 0.170.0, so analysis through the plugin fails with `missing_api_key`. See [Codex key forwarding](#codex-key-forwarding) for the workaround.
 - **Codex runtime demos are not verified.** Installation and skill discovery passed; the Codex account hit its usage limit before the demos ran.

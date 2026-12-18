@@ -72932,7 +72932,7 @@ function toolError(error2) {
   return { content: [{ type: "text", text: `${error2.code}: ${error2.message}` }], isError: true };
 }
 function createVideoToCodeServer(analyzer) {
-  const server = new McpServer({ name: "video-to-code", version: "0.1.0" });
+  const server = new McpServer({ name: "video-to-code", version: "0.2.0" });
   const analyses = /* @__PURE__ */ new Map();
   server.registerTool(
     ANALYZE_TOOL,
